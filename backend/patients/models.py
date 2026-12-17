@@ -78,6 +78,7 @@ class Diagnosis(models.Model):
 class Visit(models.Model):
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name="visits")
     doctor = models.ForeignKey("directories.Doctor", null=True, blank=True, on_delete=models.SET_NULL)
+    appointment = models.ForeignKey("Appointment", null=True, blank=True, on_delete=models.SET_NULL, related_name="visits")
     visit_date = models.DateTimeField()
     icd_code = models.CharField(max_length=20, blank=True)
     result = models.TextField(blank=True)
@@ -88,3 +89,29 @@ class Visit(models.Model):
 
     def __str__(self):
         return f"{self.patient} - {self.visit_date}"
+
+class Appointment(models.Model):
+    STATUS_CHOICES = [
+        ("scheduled", "Scheduled"),
+        ("completed", "Completed"),
+        ("cancelled", "Cancelled"),
+        ("no_show", "No show"),
+    ]
+
+    tenant = models.ForeignKey("core.Tenant", on_delete=models.CASCADE, related_name="appointments")
+    patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name="appointments")
+    doctor = models.ForeignKey("directories.Doctor", null=True, blank=True, on_delete=models.SET_NULL)
+    scheduled_at = models.DateTimeField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="scheduled")
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["scheduled_at"]
+        indexes = [
+            models.Index(fields=["scheduled_at"]),
+            models.Index(fields=["status"]),
+        ]
+
+    def __str__(self):
+        return f"{self.patient} @ {self.scheduled_at} ({self.status})"

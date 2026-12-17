@@ -1,10 +1,11 @@
 from rest_framework import viewsets
-from .models import Patient, AmbulatoryCard, Diagnosis, Visit
+from .models import Patient, AmbulatoryCard, Diagnosis, Visit, Appointment
 from .serializers import (
     PatientSerializer,
     AmbulatoryCardSerializer,
     DiagnosisSerializer,
     VisitSerializer,
+    AppointmentSerializer,
 )
 
 
@@ -28,3 +29,9 @@ class DiagnosisViewSet(viewsets.ModelViewSet):
 class VisitViewSet(viewsets.ModelViewSet):
     queryset = Visit.objects.all()
     serializer_class = VisitSerializer
+
+class AppointmentViewSet(viewsets.ModelViewSet):
+    queryset = Appointment.objects.all()
+    serializer_class = AppointmentSerializer
+    filterset_fields = ["status", "doctor", "tenant"]
+    ordering_fields = ["scheduled_at"]

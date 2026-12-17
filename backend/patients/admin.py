@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Patient, AmbulatoryCard, Diagnosis, Visit
+from .models import Patient, AmbulatoryCard, Diagnosis, Visit, Appointment
 
 
 @admin.register(Patient)
@@ -26,3 +26,9 @@ class DiagnosisAdmin(admin.ModelAdmin):
 class VisitAdmin(admin.ModelAdmin):
     list_display = ("patient", "doctor", "visit_date", "icd_code")
     search_fields = ("patient__last_name", "icd_code")
+
+@admin.register(Appointment)
+class AppointmentAdmin(admin.ModelAdmin):
+    list_display = ("patient", "doctor", "scheduled_at", "status", "tenant")
+    list_filter = ("status", "tenant", "doctor")
+    search_fields = ("patient__last_name", "patient__first_name")

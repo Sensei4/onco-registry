@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Patient, AmbulatoryCard, Diagnosis, Visit
+from .models import Patient, AmbulatoryCard, Diagnosis, Visit, Appointment
 
 
 class PatientSerializer(serializers.ModelSerializer):
@@ -23,4 +23,9 @@ class DiagnosisSerializer(serializers.ModelSerializer):
 class VisitSerializer(serializers.ModelSerializer):
     class Meta:
         model = Visit
+        fields = "__all__"
+
+class AppointmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Appointment
         fields = "__all__"
