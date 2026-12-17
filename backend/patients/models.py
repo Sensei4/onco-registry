@@ -67,6 +67,13 @@ class Diagnosis(models.Model):
     is_primary = models.BooleanField(default=False)
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    icd11_entity_id = models.CharField(max_length=100, blank=True)
+    localization = models.CharField(max_length=255, blank=True)
+    tnm_t = models.CharField(max_length=10, blank=True)
+    tnm_n = models.CharField(max_length=10, blank=True)
+    tnm_m = models.CharField(max_length=10, blank=True)
+    histology = models.CharField(max_length=255, blank=True)
+    morphology_code = models.CharField(max_length=50, blank=True)
 
     class Meta:
         ordering = ["-diagnosis_date"]
