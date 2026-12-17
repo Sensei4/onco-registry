@@ -20,7 +20,11 @@ INSTALLED_APPS = [
     "rest_framework",
     "corsheaders",
     "drf_spectacular",
-    # local (появятся позже)
+    # local
+    "core",
+    "accounts",
+    "audit",
+    "directories",
 ]
 
 MIDDLEWARE = [
@@ -57,6 +61,8 @@ WSGI_APPLICATION = "config.wsgi.application"
 DATABASES = {
     "default": env.db("DATABASE_URL", default="postgres://onco:onco_secret_change_me@db:5432/onco")
 }
+
+AUTH_USER_MODEL = "accounts.User"
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
