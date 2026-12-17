@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "accounts",
     "audit",
     "directories",
+    "patients",
 ]
 
 MIDDLEWARE = [
@@ -83,6 +84,10 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_FILTER_BACKENDS": [
+        "rest_framework.filters.SearchFilter",
+        "rest_framework.filters.OrderingFilter",
+    ],
 }
 
 SPECTACULAR_SETTINGS = {
