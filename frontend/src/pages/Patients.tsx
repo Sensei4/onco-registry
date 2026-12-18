@@ -68,7 +68,11 @@ export default function Patients() {
           onChange: (p) => setPage(p),
         }}
         columns={[
-          { title: 'Last name', dataIndex: 'last_name' },
+          {
+            title: 'Last name',
+            dataIndex: 'last_name',
+            render: (v, row) => <a onClick={() => nav(`/patients/${row.id}`)}>{v}</a>,
+          },
           { title: 'First name', dataIndex: 'first_name' },
           { title: 'Middle name', dataIndex: 'middle_name' },
           { title: 'Birth date', dataIndex: 'birth_date' },
