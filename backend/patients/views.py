@@ -28,16 +28,18 @@ class AmbulatoryCardViewSet(viewsets.ModelViewSet):
 class DiagnosisViewSet(viewsets.ModelViewSet):
     queryset = Diagnosis.objects.all()
     serializer_class = DiagnosisSerializer
+    filterset_fields = ["patient", "stage", "is_primary"]
 
 
 class VisitViewSet(viewsets.ModelViewSet):
     queryset = Visit.objects.all()
     serializer_class = VisitSerializer
+    filterset_fields = ["patient"]
 
 class AppointmentViewSet(viewsets.ModelViewSet):
     queryset = Appointment.objects.all()
     serializer_class = AppointmentSerializer
-    filterset_fields = ["status", "doctor", "tenant"]
+    filterset_fields = ["status", "doctor", "tenant", "patient"]
     ordering_fields = ["scheduled_at"]
 
 @api_view(["GET"])
