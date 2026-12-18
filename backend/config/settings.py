@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "patients",
     "treatments",
     "diagnostics",
+    "hospitalization",
 ]
 
 MIDDLEWARE = [
