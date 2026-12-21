@@ -8,6 +8,7 @@ from treatments.models import Treatment
 from hospitalization.models import Hospitalization, WaitingListEntry
 from diagnostics.models import HistologyReport
 from .exporters import export_xlsx
+from .exporters import export_xlsx, export_pdf
 
 
 @api_view(["GET"])
@@ -86,4 +87,19 @@ def registry_summary_xlsx(request):
         ["Last name", "First name", "Birth date", "Gender", "Tenant", "Deceased"],
         rows,
         filename="registry_summary.xlsx",
+    )
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def registry_summary_pdf(request):
+    qs = Patient.objects.all()
+    rows = [
+        [p.last_name, p.first_name, p.birth_date, p.gender, p.tenant_id, p.is_deceased]
+        for p in qs
+    ]
+    return export_pdf(
+        "Registry summary",
+        ["Last name", "First name", "Birth date", "Gender", "Tenant", "Deceased"],
+        rows,
+        filename="registry_summary.pdf",
     )

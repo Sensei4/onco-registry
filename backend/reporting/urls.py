@@ -8,4 +8,5 @@ urlpatterns = [
     path("reports/hospitalization-summary/", views.hospitalization_summary),
     path("reports/histology-summary/", views.histology_summary),
     path("reports/registry-summary.xlsx", views.registry_summary_xlsx),
+    path("reports/registry-summary.pdf", views.registry_summary_pdf),
 ]
