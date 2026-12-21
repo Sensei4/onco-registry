@@ -1,5 +1,6 @@
 import {
-  Card, Descriptions, Tabs, Table, Tag, Spin, message, Button, Modal, Form, Input, DatePicker, Select, Switch,
+  Card, Descriptions, Tabs, Table, Tag, Spin, message, Button, Modal, Form, Input,
+  DatePicker, Select, Switch,
 } from 'antd'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
@@ -30,6 +31,17 @@ export default function PatientDetail() {
   const [diagForm] = Form.useForm()
   const [icdOptions, setIcdOptions] = useState<IcdOption[]>([])
   const [icdLoading, setIcdLoading] = useState(false)
+
+  // Appointment form
+  const [apptOpen, setApptOpen] = useState(false)
+  const [apptSaving, setApptSaving] = useState(false)
+  const [apptForm] = Form.useForm()
+  const [doctors, setDoctors] = useState<any[]>([])
+
+  // Treatment form
+  const [treatOpen, setTreatOpen] = useState(false)
+  const [treatSaving, setTreatSaving] = useState(false)
+  const [treatForm] = Form.useForm()
 
   const loadAll = async () => {
     setLoading(true)
@@ -63,6 +75,13 @@ export default function PatientDetail() {
 
   useEffect(() => { loadAll() }, [id])
 
+  useEffect(() => {
+    api.get('/doctors/')
+      .then((r) => setDoctors(r.data.results || r.data))
+      .catch(() => { /* ignore if endpoint not ready */ })
+  }, [])
+
+  // --- Diagnosis ---
   const openNewDiagnosis = () => {
     diagForm.resetFields()
     diagForm.setFieldsValue({ stage: 'UNK', diagnosis_date: dayjs(), is_primary: false })
@@ -91,7 +110,7 @@ export default function PatientDetail() {
     diagForm.setFieldsValue({
       icd11_entity_id: value,
       icd_title: option.label,
-      icd_code: value.split('/').pop(), // временно: id как код; позже возьмём theCode
+      icd_code: value.split('/').pop(),
     })
   }
 
@@ -113,6 +132,82 @@ export default function PatientDetail() {
       message.error(JSON.stringify(e.response?.data || 'Save failed'))
     } finally {
       setDiagSaving(false)
+    }
+  }
+
+  // --- Appointment ---
+  const openNewAppointment = () => {
+    apptForm.resetFields()
+    apptForm.setFieldsValue({ status: 'scheduled', scheduled_at: dayjs() })
+    setApptOpen(true)
+  }
+
+  const saveAppointment = async () => {
+    try {
+      const values = await apptForm.validateFields()
+      setApptSaving(true)
+      await api.post('/appointments/', {
+        ...values,
+        patient: Number(id),
+        tenant: patient.tenant,
+        scheduled_at: values.scheduled_at.toISOString(),
+      })
+      message.success('Appointment saved')
+      setApptOpen(false)
+      loadAll()
+    } catch (e: any) {
+      if (e?.errorFields) return
+      message.error(JSON.stringify(e.response?.data || 'Save failed'))
+    } finally {
+      setApptSaving(false)
+    }
+  }
+
+  // --- Treatment ---
+  const openNewTreatment = () => {
+    treatForm.resetFields()
+    treatForm.setFieldsValue({
+      treatment_type: 'chemotherapy',
+      intent: 'curative',
+      status: 'planned',
+    })
+    setTreatOpen(true)
+  }
+
+  const saveTreatment = async () => {
+    try {
+      const values = await treatForm.validateFields()
+      setTreatSaving(true)
+      const payload: any = {
+        patient: Number(id),
+        tenant: patient.tenant,
+        treatment_type: values.treatment_type,
+        intent: values.intent,
+        status: values.status,
+        start_date: values.start_date ? values.start_date.format('YYYY-MM-DD') : null,
+        end_date: values.end_date ? values.end_date.format('YYYY-MM-DD') : null,
+        notes: values.notes || '',
+      }
+      const resp = await api.post('/treatments/', payload)
+      if (values.course_number) {
+        await api.post('/chemo-courses/', {
+          treatment: resp.data.id,
+          course_number: Number(values.course_number),
+          regimen: values.regimen || '',
+          start_date: values.start_date
+            ? values.start_date.format('YYYY-MM-DD')
+            : dayjs().format('YYYY-MM-DD'),
+          status: 'planned',
+        })
+      }
+      message.success('Treatment saved')
+      setTreatOpen(false)
+      loadAll()
+    } catch (e: any) {
+      if (e?.errorFields) return
+      message.error(JSON.stringify(e.response?.data || 'Save failed'))
+    } finally {
+      setTreatSaving(false)
     }
   }
 
@@ -161,22 +256,36 @@ export default function PatientDetail() {
         },
         {
           key: 'appointments', label: 'Appointments',
-          children: <Table rowKey="id" dataSource={appointments} pagination={false} columns={[
-            { title: 'Scheduled', dataIndex: 'scheduled_at' },
-            { title: 'Status', dataIndex: 'status', render: (v) => <Tag>{v}</Tag> },
-            { title: 'Notes', dataIndex: 'notes' },
-          ]} />,
+          children: (
+            <>
+              <Button type="primary" style={{ marginBottom: 12 }} onClick={openNewAppointment}>
+                New appointment
+              </Button>
+              <Table rowKey="id" dataSource={appointments} pagination={false} columns={[
+                { title: 'Scheduled', dataIndex: 'scheduled_at' },
+                { title: 'Status', dataIndex: 'status', render: (v) => <Tag>{v}</Tag> },
+                { title: 'Notes', dataIndex: 'notes' },
+              ]} />
+            </>
+          ),
         },
         {
           key: 'treatments', label: 'Treatments',
-          children: <Table rowKey="id" dataSource={treatments} pagination={false} columns={[
-            { title: 'Type', dataIndex: 'treatment_type' },
-            { title: 'Intent', dataIndex: 'intent' },
-            { title: 'Status', dataIndex: 'status', render: (v) => <Tag>{v}</Tag> },
-            { title: 'Start', dataIndex: 'start_date' },
-            { title: 'End', dataIndex: 'end_date' },
-            { title: 'Courses', render: (_, r) => (r.chemo_courses || []).length },
-          ]} />,
+          children: (
+            <>
+              <Button type="primary" style={{ marginBottom: 12 }} onClick={openNewTreatment}>
+                New treatment
+              </Button>
+              <Table rowKey="id" dataSource={treatments} pagination={false} columns={[
+                { title: 'Type', dataIndex: 'treatment_type' },
+                { title: 'Intent', dataIndex: 'intent' },
+                { title: 'Status', dataIndex: 'status', render: (v) => <Tag>{v}</Tag> },
+                { title: 'Start', dataIndex: 'start_date' },
+                { title: 'End', dataIndex: 'end_date' },
+                { title: 'Courses', render: (_, r) => (r.chemo_courses || []).length },
+              ]} />
+            </>
+          ),
         },
         {
           key: 'histology', label: 'Histology',
@@ -216,6 +325,7 @@ export default function PatientDetail() {
         },
       ]} />
 
+      {/* Diagnosis modal */}
       <Modal
         open={diagOpen}
         title="New diagnosis"
@@ -265,6 +375,88 @@ export default function PatientDetail() {
           <Form.Item name="morphology_code" label="Morphology code (ICD-O-3)"><Input /></Form.Item>
           <Form.Item name="localization" label="Localization"><Input /></Form.Item>
           <Form.Item name="notes" label="Notes"><Input.TextArea rows={2} /></Form.Item>
+        </Form>
+      </Modal>
+
+      {/* Appointment modal */}
+      <Modal
+        open={apptOpen}
+        title="New appointment"
+        onOk={saveAppointment}
+        onCancel={() => setApptOpen(false)}
+        confirmLoading={apptSaving}
+        destroyOnClose
+      >
+        <Form form={apptForm} layout="vertical">
+          <Form.Item name="scheduled_at" label="Scheduled at" rules={[{ required: true }]}>
+            <DatePicker showTime style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name="status" label="Status" rules={[{ required: true }]}>
+            <Select options={[
+              { value: 'scheduled', label: 'Scheduled' },
+              { value: 'completed', label: 'Completed' },
+              { value: 'cancelled', label: 'Cancelled' },
+              { value: 'no_show', label: 'No show' },
+            ]} />
+          </Form.Item>
+          <Form.Item name="doctor" label="Doctor">
+            <Select allowClear options={doctors.map((d) => ({ value: d.id, label: d.full_name }))} />
+          </Form.Item>
+          <Form.Item name="notes" label="Notes"><Input.TextArea rows={2} /></Form.Item>
+        </Form>
+      </Modal>
+
+      {/* Treatment modal */}
+      <Modal
+        open={treatOpen}
+        title="New treatment"
+        onOk={saveTreatment}
+        onCancel={() => setTreatOpen(false)}
+        confirmLoading={treatSaving}
+        destroyOnClose
+        width={640}
+      >
+        <Form form={treatForm} layout="vertical">
+          <Form.Item name="treatment_type" label="Treatment type" rules={[{ required: true }]}>
+            <Select options={[
+              { value: 'chemotherapy', label: 'Chemotherapy' },
+              { value: 'radiotherapy', label: 'Radiotherapy' },
+              { value: 'surgery', label: 'Surgery' },
+              { value: 'hormone', label: 'Hormone therapy' },
+              { value: 'targeted', label: 'Targeted therapy' },
+              { value: 'immunotherapy', label: 'Immunotherapy' },
+              { value: 'other', label: 'Other' },
+            ]} />
+          </Form.Item>
+          <Form.Item name="intent" label="Intent" rules={[{ required: true }]}>
+            <Select options={[
+              { value: 'curative', label: 'Curative' },
+              { value: 'adjuvant', label: 'Adjuvant' },
+              { value: 'neoadjuvant', label: 'Neoadjuvant' },
+              { value: 'palliative', label: 'Palliative' },
+              { value: 'diagnostic', label: 'Diagnostic' },
+              { value: 'other', label: 'Other' },
+            ]} />
+          </Form.Item>
+          <Form.Item name="status" label="Status" rules={[{ required: true }]}>
+            <Select options={[
+              { value: 'planned', label: 'Planned' },
+              { value: 'active', label: 'Active' },
+              { value: 'completed', label: 'Completed' },
+              { value: 'cancelled', label: 'Cancelled' },
+            ]} />
+          </Form.Item>
+          <Form.Item name="start_date" label="Start date">
+            <DatePicker style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name="end_date" label="End date">
+            <DatePicker style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name="notes" label="Notes"><Input.TextArea rows={2} /></Form.Item>
+
+          <div style={{ fontWeight: 600, margin: '12px 0 4px' }}>Chemotherapy course (optional)</div>
+          <Form.Item name="course_number" label="Course number"><Input type="number" /></Form.Item>
+          <Form.Item name="regimen" label="Regimen (e.g. FOLFOX)"><Input /></Form.Item>
         </Form>
       </Modal>
     </div>
