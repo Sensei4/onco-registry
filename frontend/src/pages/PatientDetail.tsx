@@ -49,6 +49,11 @@ export default function PatientDetail() {
   const [histForm] = Form.useForm()
   const [facilities, setFacilities] = useState<any[]>([])
 
+  // Diagnostics form
+  const [studyOpen, setStudyOpen] = useState(false)
+  const [studySaving, setStudySaving] = useState(false)
+  const [studyForm] = Form.useForm()
+
   const loadAll = async () => {
     setLoading(true)
     try {
@@ -250,6 +255,39 @@ export default function PatientDetail() {
       setHistSaving(false)
     }
   }
+  const openNewStudy = () => {
+  studyForm.resetFields()
+  studyForm.setFieldsValue({
+    study_type: 'ct',
+    status: 'ordered',
+    ordered_date: dayjs(),
+  })
+  setStudyOpen(true)
+}
+
+  const saveStudy = async () => {
+    try {
+      const values = await studyForm.validateFields()
+      setStudySaving(true)
+      await api.post('/diagnostic-studies/', {
+        ...values,
+        patient: Number(id),
+        tenant: patient.tenant,
+        ordered_date: values.ordered_date.format('YYYY-MM-DD'),
+        performed_date: values.performed_date
+          ? values.performed_date.format('YYYY-MM-DD')
+          : null,
+      })
+      message.success('Study saved')
+      setStudyOpen(false)
+      loadAll()
+    } catch (e: any) {
+      if (e?.errorFields) return
+      message.error(JSON.stringify(e.response?.data || 'Save failed'))
+    } finally {
+      setStudySaving(false)
+    }
+  }
 
   if (loading || !patient) return <Spin style={{ margin: 24 }} />
 
@@ -345,13 +383,20 @@ export default function PatientDetail() {
         },
         {
           key: 'studies', label: 'Diagnostics',
-          children: <Table rowKey="id" dataSource={studies} pagination={false} columns={[
-            { title: 'Type', dataIndex: 'study_type' },
-            { title: 'Status', dataIndex: 'status', render: (v) => <Tag>{v}</Tag> },
-            { title: 'Ordered', dataIndex: 'ordered_date' },
-            { title: 'Performed', dataIndex: 'performed_date' },
-            { title: 'Result', dataIndex: 'result' },
-          ]} />,
+          children: (
+            <>
+              <Button type="primary" style={{ marginBottom: 12 }} onClick={openNewStudy}>
+                New study
+              </Button>
+              <Table rowKey="id" dataSource={studies} pagination={false} columns={[
+                { title: 'Type', dataIndex: 'study_type' },
+                { title: 'Status', dataIndex: 'status', render: (v) => <Tag>{v}</Tag> },
+                { title: 'Ordered', dataIndex: 'ordered_date' },
+                { title: 'Performed', dataIndex: 'performed_date' },
+                { title: 'Result', dataIndex: 'result' },
+              ]} />
+            </>
+          ),
         },
         {
           key: 'hospitalizations', label: 'Hospitalizations',
@@ -535,6 +580,52 @@ export default function PatientDetail() {
             ]} />
           </Form.Item>
           <Form.Item name="pathologist" label="Pathologist">
+            <Select allowClear options={doctors.map((d) => ({ value: d.id, label: d.full_name }))} />
+          </Form.Item>
+          <Form.Item name="facility" label="Facility">
+            <Select allowClear options={facilities.map((f) => ({ value: f.id, label: f.name }))} />
+          </Form.Item>
+        </Form>
+      </Modal>
+      <Modal
+        open={studyOpen}
+        title="New diagnostic study"
+        onOk={saveStudy}
+        onCancel={() => setStudyOpen(false)}
+        confirmLoading={studySaving}
+        destroyOnClose
+        width={640}
+      >
+        <Form form={studyForm} layout="vertical">
+          <Form.Item name="study_type" label="Study type" rules={[{ required: true }]}>
+            <Select options={[
+              { value: 'ct', label: 'CT' },
+              { value: 'mri', label: 'MRI' },
+              { value: 'pet', label: 'PET' },
+              { value: 'us', label: 'Ultrasound' },
+              { value: 'xray', label: 'X-ray' },
+              { value: 'lab', label: 'Laboratory' },
+              { value: 'biopsy', label: 'Biopsy' },
+              { value: 'endoscopy', label: 'Endoscopy' },
+              { value: 'other', label: 'Other' },
+            ]} />
+          </Form.Item>
+          <Form.Item name="status" label="Status" rules={[{ required: true }]}>
+            <Select options={[
+              { value: 'ordered', label: 'Ordered' },
+              { value: 'scheduled', label: 'Scheduled' },
+              { value: 'completed', label: 'Completed' },
+              { value: 'cancelled', label: 'Cancelled' },
+            ]} />
+          </Form.Item>
+          <Form.Item name="ordered_date" label="Ordered date" rules={[{ required: true }]}>
+            <DatePicker style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name="performed_date" label="Performed date">
+            <DatePicker style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name="result" label="Result"><Input.TextArea rows={3} /></Form.Item>
+          <Form.Item name="doctor" label="Doctor">
             <Select allowClear options={doctors.map((d) => ({ value: d.id, label: d.full_name }))} />
           </Form.Item>
           <Form.Item name="facility" label="Facility">
