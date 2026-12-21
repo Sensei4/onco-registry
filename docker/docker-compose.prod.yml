@@ -19,6 +19,15 @@ services:
     image: redis:7-alpine
     container_name: onco_redis
     restart: unless-stopped
+  
+  icd-api:
+    image: whoicd/icd-api:latest
+    container_name: onco_icd_api
+    environment:
+      acceptLicense: "true"
+      saveAnalytics: "false"
+      include: "2026-01_en"
+    restart: unless-stopped
 
   backend:
     build:
@@ -31,6 +40,8 @@ services:
       db:
         condition: service_healthy
       redis:
+        condition: service_started
+      icd-api:
         condition: service_started
     restart: unless-stopped
 
