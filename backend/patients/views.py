@@ -2,6 +2,7 @@ from rest_framework import viewsets
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
 from core.views import TenantScopedModelViewSet
 from .icd_client import search_icd11
 from .models import Patient, AmbulatoryCard, Diagnosis, Visit, Appointment
@@ -56,3 +57,32 @@ def icd11_search(request):
     except Exception as e:
         return Response({"error": str(e)}, status=502)
     return Response(data)
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def patient_data_export(request, pk):
+    try:
+        p = Patient.objects.get(pk=pk)
+    except Patient.DoesNotExist:
+        return Response({"detail": "Not found"}, status=404)
+    data = {
+        "patient": PatientSerializer(p).data,
+        "ambulatory_card": None,
+        "diagnoses": DiagnosisSerializer(p.diagnoses.all(), many=True).data,
+        "visits": VisitSerializer(p.visits.all(), many=True).data,
+        "appointments": AppointmentSerializer(p.appointments.all(), many=True).data,
+    }
+    if hasattr(p, "ambulatory_card"):
+        data["ambulatory_card"] = AmbulatoryCardSerializer(p.ambulatory_card).data
+    return Response(data)
+
+
+@api_view(["DELETE"])
+@permission_classes([IsAuthenticated])
+def patient_data_delete(request, pk):
+    try:
+        p = Patient.objects.get(pk=pk)
+    except Patient.DoesNotExist:
+        return Response({"detail": "Not found"}, status=404)
+    p.delete()
+    return Response(status=204)

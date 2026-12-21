@@ -1,7 +1,11 @@
 from rest_framework.routers import DefaultRouter
 from django.urls import path
 from .views import icd11_search
-from .views import PatientViewSet, AmbulatoryCardViewSet, DiagnosisViewSet, VisitViewSet, AppointmentViewSet
+from .views import (
+    icd11_search, patient_data_export, patient_data_delete,
+    PatientViewSet, AmbulatoryCardViewSet, DiagnosisViewSet,
+    VisitViewSet, AppointmentViewSet,
+)
 
 router = DefaultRouter()
 router.register("patients", PatientViewSet)
@@ -12,4 +16,6 @@ router.register("appointments", AppointmentViewSet)
 
 urlpatterns = [
     path("icd11/search/", icd11_search),
+    path("patients/<int:pk>/export/", patient_data_export),
+    path("patients/<int:pk>/delete/", patient_data_delete),
 ] + router.urls

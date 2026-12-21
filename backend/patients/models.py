@@ -122,3 +122,22 @@ class Appointment(models.Model):
 
     def __str__(self):
         return f"{self.patient} @ {self.scheduled_at} ({self.status})"
+
+class Consent(models.Model):
+    CONSENT_TYPES = [
+        ("data_processing", "Data processing"),
+        ("research", "Research"),
+        ("marketing", "Marketing"),
+    ]
+    patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name="consents")
+    consent_type = models.CharField(max_length=30, choices=CONSENT_TYPES)
+    granted = models.BooleanField(default=False)
+    granted_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-granted_at"]
+
+    def __str__(self):
+        return f"{self.consent_type} ({'granted' if self.granted else 'not granted'}) - {self.patient}"
