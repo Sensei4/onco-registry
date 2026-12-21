@@ -6,7 +6,7 @@ Onco Registry is a web application for organizing oncology dispensaries and canc
 
 Built with Python/Django, PostgreSQL, and Docker. Designed for **multi-tenant** deployments (one installation → many hospitals/branches) and **on-premise** use.
 
-> Status: early development (MVP in progress). Not for clinical production use yet.
+> Status: MVP ready for pilot deployments. Not certified as a medical device; use at your own risk in clinical settings.
 
 ---
 
