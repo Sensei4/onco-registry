@@ -2,6 +2,7 @@ from rest_framework import viewsets
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from core.views import TenantScopedModelViewSet
 from .icd_client import search_icd11
 from .models import Patient, AmbulatoryCard, Diagnosis, Visit, Appointment
 from .serializers import (
@@ -25,16 +26,18 @@ class AmbulatoryCardViewSet(viewsets.ModelViewSet):
     serializer_class = AmbulatoryCardSerializer
 
 
-class DiagnosisViewSet(viewsets.ModelViewSet):
+class DiagnosisViewSet(TenantScopedModelViewSet):
     queryset = Diagnosis.objects.all()
     serializer_class = DiagnosisSerializer
     filterset_fields = ["patient", "stage", "is_primary"]
+    # у Diagnosis нет tenant напрямую — фильтруем через patient__tenant
+    tenant_field = "patient__tenant"
 
-
-class VisitViewSet(viewsets.ModelViewSet):
+class VisitViewSet(TenantScopedModelViewSet):
     queryset = Visit.objects.all()
     serializer_class = VisitSerializer
     filterset_fields = ["patient"]
+    tenant_field = "patient__tenant"
 
 class AppointmentViewSet(viewsets.ModelViewSet):
     queryset = Appointment.objects.all()

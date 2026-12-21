@@ -25,7 +25,7 @@ INSTALLED_APPS = [
     # local
     "core",
     "accounts",
-    "audit",
+    "audit.apps.AuditConfig",
     "directories",
     "patients",
     "treatments",
@@ -44,6 +44,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "core.middleware.TenantMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
