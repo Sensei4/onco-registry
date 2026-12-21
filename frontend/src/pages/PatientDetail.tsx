@@ -3,9 +3,10 @@ import {
   DatePicker, Select, Switch, Row, Col,
 } from 'antd'
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import dayjs from 'dayjs'
 import api from '../api'
+import { ArrowLeftOutlined } from '@ant-design/icons'
 
 interface IcdOption {
   value: string
@@ -14,6 +15,7 @@ interface IcdOption {
 
 export default function PatientDetail() {
   const { id } = useParams()
+  const nav = useNavigate()
 
   // --- Data ---
   const [patient, setPatient] = useState<any>(null)
@@ -351,6 +353,15 @@ export default function PatientDetail() {
 
   return (
     <div style={{ padding: 16 }}>
+
+      <Button
+        icon={<ArrowLeftOutlined />}
+        onClick={() => nav('/patients')}
+        style={{ marginBottom: 12 }}
+      >
+        Back to patients
+      </Button>
+
       {/* Patient header */}
       <Card title={`${patient.last_name} ${patient.first_name} (${patient.birth_date})`}>
         <Descriptions column={2} size="small">
