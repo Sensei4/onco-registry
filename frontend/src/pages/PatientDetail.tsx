@@ -43,6 +43,12 @@ export default function PatientDetail() {
   const [treatSaving, setTreatSaving] = useState(false)
   const [treatForm] = Form.useForm()
 
+  // Histology form
+  const [histOpen, setHistOpen] = useState(false)
+  const [histSaving, setHistSaving] = useState(false)
+  const [histForm] = Form.useForm()
+  const [facilities, setFacilities] = useState<any[]>([])
+
   const loadAll = async () => {
     setLoading(true)
     try {
@@ -79,6 +85,12 @@ export default function PatientDetail() {
     api.get('/doctors/')
       .then((r) => setDoctors(r.data.results || r.data))
       .catch(() => { /* ignore if endpoint not ready */ })
+  }, [])
+
+  useEffect(() => {
+    api.get('/facilities/')
+      .then((r) => setFacilities(r.data.results || r.data))
+      .catch(() => {})
   }, [])
 
   // --- Diagnosis ---
@@ -211,6 +223,34 @@ export default function PatientDetail() {
     }
   }
 
+  const openNewHistology = () => {
+  histForm.resetFields()
+  histForm.setFieldsValue({ sample_date: dayjs(), grade: 'UNK' })
+  setHistOpen(true)
+}
+
+  const saveHistology = async () => {
+    try {
+      const values = await histForm.validateFields()
+      setHistSaving(true)
+      await api.post('/histology-reports/', {
+        ...values,
+        patient: Number(id),
+        tenant: patient.tenant,
+        sample_date: values.sample_date.format('YYYY-MM-DD'),
+        report_date: values.report_date ? values.report_date.format('YYYY-MM-DD') : null,
+      })
+      message.success('Histology saved')
+      setHistOpen(false)
+      loadAll()
+    } catch (e: any) {
+      if (e?.errorFields) return
+      message.error(JSON.stringify(e.response?.data || 'Save failed'))
+    } finally {
+      setHistSaving(false)
+    }
+  }
+
   if (loading || !patient) return <Spin style={{ margin: 24 }} />
 
   return (
@@ -289,12 +329,19 @@ export default function PatientDetail() {
         },
         {
           key: 'histology', label: 'Histology',
-          children: <Table rowKey="id" dataSource={histology} pagination={false} columns={[
-            { title: 'Sample date', dataIndex: 'sample_date' },
-            { title: 'Morphology', dataIndex: 'morphology_code' },
-            { title: 'Grade', dataIndex: 'grade' },
-            { title: 'Conclusion', dataIndex: 'conclusion' },
-          ]} />,
+          children: (
+            <>
+              <Button type="primary" style={{ marginBottom: 12 }} onClick={openNewHistology}>
+                New histology
+              </Button>
+              <Table rowKey="id" dataSource={histology} pagination={false} columns={[
+                { title: 'Sample date', dataIndex: 'sample_date' },
+                { title: 'Morphology', dataIndex: 'morphology_code' },
+                { title: 'Grade', dataIndex: 'grade' },
+                { title: 'Conclusion', dataIndex: 'conclusion' },
+              ]} />
+            </>
+          ),
         },
         {
           key: 'studies', label: 'Diagnostics',
@@ -457,6 +504,42 @@ export default function PatientDetail() {
           <div style={{ fontWeight: 600, margin: '12px 0 4px' }}>Chemotherapy course (optional)</div>
           <Form.Item name="course_number" label="Course number"><Input type="number" /></Form.Item>
           <Form.Item name="regimen" label="Regimen (e.g. FOLFOX)"><Input /></Form.Item>
+        </Form>
+      </Modal>
+      <Modal
+        open={histOpen}
+        title="New histology"
+        onOk={saveHistology}
+        onCancel={() => setHistOpen(false)}
+        confirmLoading={histSaving}
+        destroyOnClose
+        width={640}
+      >
+        <Form form={histForm} layout="vertical">
+          <Form.Item name="sample_date" label="Sample date" rules={[{ required: true }]}>
+            <DatePicker style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name="report_date" label="Report date">
+            <DatePicker style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name="specimen" label="Specimen"><Input /></Form.Item>
+          <Form.Item name="conclusion" label="Conclusion"><Input.TextArea rows={3} /></Form.Item>
+          <Form.Item name="morphology_code" label="Morphology code (ICD-O-3)"><Input /></Form.Item>
+          <Form.Item name="grade" label="Grade" rules={[{ required: true }]}>
+            <Select options={[
+              { value: 'G1', label: 'G1' },
+              { value: 'G2', label: 'G2' },
+              { value: 'G3', label: 'G3' },
+              { value: 'G4', label: 'G4' },
+              { value: 'UNK', label: 'Unknown' },
+            ]} />
+          </Form.Item>
+          <Form.Item name="pathologist" label="Pathologist">
+            <Select allowClear options={doctors.map((d) => ({ value: d.id, label: d.full_name }))} />
+          </Form.Item>
+          <Form.Item name="facility" label="Facility">
+            <Select allowClear options={facilities.map((f) => ({ value: f.id, label: f.name }))} />
+          </Form.Item>
         </Form>
       </Modal>
     </div>
