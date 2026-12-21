@@ -1,6 +1,6 @@
 import {
   Card, Descriptions, Tabs, Table, Tag, Spin, message, Button, Modal, Form, Input,
-  DatePicker, Select, Switch,
+  DatePicker, Select, Switch, Row, Col,
 } from 'antd'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
@@ -350,7 +350,7 @@ export default function PatientDetail() {
   if (loading || !patient) return <Spin style={{ margin: 24 }} />
 
   return (
-    <div style={{ padding: 24 }}>
+    <div style={{ padding: 16 }}>
       {/* Patient header */}
       <Card title={`${patient.last_name} ${patient.first_name} (${patient.birth_date})`}>
         <Descriptions column={2} size="small">
@@ -365,9 +365,8 @@ export default function PatientDetail() {
       </Card>
 
       <Tabs
-        style={{ marginTop: 16 }}
+        style={{ marginTop: 12 }}
         items={[
-          // --- Diagnoses ---
           {
             key: 'diagnoses', label: 'Diagnoses',
             children: (
@@ -375,7 +374,7 @@ export default function PatientDetail() {
                 <Button type="primary" style={{ marginBottom: 12 }} onClick={openNewDiagnosis}>
                   New diagnosis
                 </Button>
-                <Table rowKey="id" dataSource={diagnoses} pagination={false} columns={[
+                <Table size="small" rowKey="id" dataSource={diagnoses} pagination={false} columns={[
                   { title: 'ICD code', dataIndex: 'icd_code' },
                   { title: 'Title', dataIndex: 'icd_title' },
                   { title: 'Stage', dataIndex: 'stage', render: (v) => <Tag>{v}</Tag> },
@@ -386,18 +385,14 @@ export default function PatientDetail() {
               </>
             ),
           },
-
-          // --- Visits ---
           {
             key: 'visits', label: 'Visits',
-            children: <Table rowKey="id" dataSource={visits} pagination={false} columns={[
+            children: <Table size="small" rowKey="id" dataSource={visits} pagination={false} columns={[
               { title: 'Date', dataIndex: 'visit_date' },
               { title: 'ICD', dataIndex: 'icd_code' },
               { title: 'Result', dataIndex: 'result' },
             ]} />,
           },
-
-          // --- Appointments ---
           {
             key: 'appointments', label: 'Appointments',
             children: (
@@ -405,7 +400,7 @@ export default function PatientDetail() {
                 <Button type="primary" style={{ marginBottom: 12 }} onClick={openNewAppointment}>
                   New appointment
                 </Button>
-                <Table rowKey="id" dataSource={appointments} pagination={false} columns={[
+                <Table size="small" rowKey="id" dataSource={appointments} pagination={false} columns={[
                   { title: 'Scheduled', dataIndex: 'scheduled_at' },
                   { title: 'Status', dataIndex: 'status', render: (v) => <Tag>{v}</Tag> },
                   { title: 'Notes', dataIndex: 'notes' },
@@ -413,8 +408,6 @@ export default function PatientDetail() {
               </>
             ),
           },
-
-          // --- Treatments ---
           {
             key: 'treatments', label: 'Treatments',
             children: (
@@ -422,7 +415,7 @@ export default function PatientDetail() {
                 <Button type="primary" style={{ marginBottom: 12 }} onClick={openNewTreatment}>
                   New treatment
                 </Button>
-                <Table rowKey="id" dataSource={treatments} pagination={false} columns={[
+                <Table size="small" rowKey="id" dataSource={treatments} pagination={false} columns={[
                   { title: 'Type', dataIndex: 'treatment_type' },
                   { title: 'Intent', dataIndex: 'intent' },
                   { title: 'Status', dataIndex: 'status', render: (v) => <Tag>{v}</Tag> },
@@ -433,8 +426,6 @@ export default function PatientDetail() {
               </>
             ),
           },
-
-          // --- Histology ---
           {
             key: 'histology', label: 'Histology',
             children: (
@@ -442,7 +433,7 @@ export default function PatientDetail() {
                 <Button type="primary" style={{ marginBottom: 12 }} onClick={openNewHistology}>
                   New histology
                 </Button>
-                <Table rowKey="id" dataSource={histology} pagination={false} columns={[
+                <Table size="small" rowKey="id" dataSource={histology} pagination={false} columns={[
                   { title: 'Sample date', dataIndex: 'sample_date' },
                   { title: 'Morphology', dataIndex: 'morphology_code' },
                   { title: 'Grade', dataIndex: 'grade' },
@@ -451,8 +442,6 @@ export default function PatientDetail() {
               </>
             ),
           },
-
-          // --- Diagnostics ---
           {
             key: 'studies', label: 'Diagnostics',
             children: (
@@ -460,7 +449,7 @@ export default function PatientDetail() {
                 <Button type="primary" style={{ marginBottom: 12 }} onClick={openNewStudy}>
                   New study
                 </Button>
-                <Table rowKey="id" dataSource={studies} pagination={false} columns={[
+                <Table size="small" rowKey="id" dataSource={studies} pagination={false} columns={[
                   { title: 'Type', dataIndex: 'study_type' },
                   { title: 'Status', dataIndex: 'status', render: (v) => <Tag>{v}</Tag> },
                   { title: 'Ordered', dataIndex: 'ordered_date' },
@@ -470,8 +459,6 @@ export default function PatientDetail() {
               </>
             ),
           },
-
-          // --- Hospitalizations ---
           {
             key: 'hospitalizations', label: 'Hospitalizations',
             children: (
@@ -479,7 +466,7 @@ export default function PatientDetail() {
                 <Button type="primary" style={{ marginBottom: 12 }} onClick={openNewHosp}>
                   New hospitalization
                 </Button>
-                <Table rowKey="id" dataSource={hospitalizations} pagination={false} columns={[
+                <Table size="small" rowKey="id" dataSource={hospitalizations} pagination={false} columns={[
                   { title: 'Admission', dataIndex: 'admission_date' },
                   { title: 'Discharge', dataIndex: 'discharge_date' },
                   { title: 'Status', dataIndex: 'status', render: (v) => <Tag>{v}</Tag> },
@@ -488,8 +475,6 @@ export default function PatientDetail() {
               </>
             ),
           },
-
-          // --- Waiting list ---
           {
             key: 'waiting', label: 'Waiting list',
             children: (
@@ -497,7 +482,7 @@ export default function PatientDetail() {
                 <Button type="primary" style={{ marginBottom: 12 }} onClick={openNewWait}>
                   New waiting list entry
                 </Button>
-                <Table rowKey="id" dataSource={waiting} pagination={false} columns={[
+                <Table size="small" rowKey="id" dataSource={waiting} pagination={false} columns={[
                   { title: 'Priority', dataIndex: 'priority', render: (v) => <Tag>{v}</Tag> },
                   { title: 'Requested', dataIndex: 'requested_date' },
                   { title: 'Status', dataIndex: 'status' },
@@ -509,38 +494,54 @@ export default function PatientDetail() {
       />
 
       {/* Diagnosis modal */}
-      <Modal open={diagOpen} title="New diagnosis" onOk={saveDiagnosis} onCancel={() => setDiagOpen(false)} confirmLoading={diagSaving} destroyOnClose width={640}>
-        <Form form={diagForm} layout="vertical">
+      <Modal open={diagOpen} title="New diagnosis" onOk={saveDiagnosis} onCancel={() => setDiagOpen(false)} confirmLoading={diagSaving} destroyOnClose width={720}>
+        <Form form={diagForm} layout="vertical" className="modal-grid">
           <Form.Item label="Search ICD-11">
             <Select showSearch filterOption={false} onSearch={searchIcd} onChange={onSelectIcd} loading={icdLoading} options={icdOptions} placeholder="Type to search ICD-11" />
           </Form.Item>
           <Form.Item name="icd11_entity_id" hidden><Input /></Form.Item>
-          <Form.Item name="icd_code" label="ICD code" rules={[{ required: true }]}><Input /></Form.Item>
-          <Form.Item name="icd_title" label="ICD title"><Input /></Form.Item>
-          <Form.Item name="stage" label="Stage" rules={[{ required: true }]}>
-            <Select options={[
-              { value: '0', label: 'Stage 0' }, { value: 'I', label: 'Stage I' },
-              { value: 'II', label: 'Stage II' }, { value: 'III', label: 'Stage III' },
-              { value: 'IV', label: 'Stage IV' }, { value: 'UNK', label: 'Unknown' },
-            ]} />
-          </Form.Item>
-          <Form.Item name="diagnosis_date" label="Diagnosis date" rules={[{ required: true }]}>
-            <DatePicker style={{ width: '100%' }} />
-          </Form.Item>
-          <Form.Item name="is_primary" label="Primary" valuePropName="checked"><Switch /></Form.Item>
-          <Form.Item name="tnm_t" label="TNM T"><Input /></Form.Item>
-          <Form.Item name="tnm_n" label="TNM N"><Input /></Form.Item>
-          <Form.Item name="tnm_m" label="TNM M"><Input /></Form.Item>
-          <Form.Item name="histology" label="Histology"><Input /></Form.Item>
-          <Form.Item name="morphology_code" label="Morphology code (ICD-O-3)"><Input /></Form.Item>
-          <Form.Item name="localization" label="Localization"><Input /></Form.Item>
+          <Row gutter={12}>
+            <Col span={12}><Form.Item name="icd_code" label="ICD code" rules={[{ required: true }]}><Input /></Form.Item></Col>
+            <Col span={12}><Form.Item name="icd_title" label="ICD title"><Input /></Form.Item></Col>
+          </Row>
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item name="stage" label="Stage" rules={[{ required: true }]}>
+                <Select options={[
+                  { value: '0', label: 'Stage 0' }, { value: 'I', label: 'Stage I' },
+                  { value: 'II', label: 'Stage II' }, { value: 'III', label: 'Stage III' },
+                  { value: 'IV', label: 'Stage IV' }, { value: 'UNK', label: 'Unknown' },
+                ]} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="diagnosis_date" label="Diagnosis date" rules={[{ required: true }]}>
+                <DatePicker style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={12}>
+            <Col span={8}><Form.Item name="tnm_t" label="TNM T"><Input /></Form.Item></Col>
+            <Col span={8}><Form.Item name="tnm_n" label="TNM N"><Input /></Form.Item></Col>
+            <Col span={8}><Form.Item name="tnm_m" label="TNM M"><Input /></Form.Item></Col>
+          </Row>
+          <Row gutter={12}>
+            <Col span={12}><Form.Item name="histology" label="Histology"><Input /></Form.Item></Col>
+            <Col span={12}><Form.Item name="morphology_code" label="Morphology code (ICD-O-3)"><Input /></Form.Item></Col>
+          </Row>
+          <Row gutter={12}>
+            <Col span={12}><Form.Item name="localization" label="Localization"><Input /></Form.Item></Col>
+            <Col span={12}>
+              <Form.Item name="is_primary" label="Primary" valuePropName="checked"><Switch /></Form.Item>
+            </Col>
+          </Row>
           <Form.Item name="notes" label="Notes"><Input.TextArea rows={2} /></Form.Item>
         </Form>
       </Modal>
 
       {/* Appointment modal */}
       <Modal open={apptOpen} title="New appointment" onOk={saveAppointment} onCancel={() => setApptOpen(false)} confirmLoading={apptSaving} destroyOnClose>
-        <Form form={apptForm} layout="vertical">
+        <Form form={apptForm} layout="vertical" className="modal-grid">
           <Form.Item name="scheduled_at" label="Scheduled at" rules={[{ required: true }]}>
             <DatePicker showTime style={{ width: '100%' }} />
           </Form.Item>
@@ -558,145 +559,215 @@ export default function PatientDetail() {
       </Modal>
 
       {/* Treatment modal */}
-      <Modal open={treatOpen} title="New treatment" onOk={saveTreatment} onCancel={() => setTreatOpen(false)} confirmLoading={treatSaving} destroyOnClose width={640}>
-        <Form form={treatForm} layout="vertical">
-          <Form.Item name="treatment_type" label="Treatment type" rules={[{ required: true }]}>
-            <Select options={[
-              { value: 'chemotherapy', label: 'Chemotherapy' }, { value: 'radiotherapy', label: 'Radiotherapy' },
-              { value: 'surgery', label: 'Surgery' }, { value: 'hormone', label: 'Hormone therapy' },
-              { value: 'targeted', label: 'Targeted therapy' }, { value: 'immunotherapy', label: 'Immunotherapy' },
-              { value: 'other', label: 'Other' },
-            ]} />
-          </Form.Item>
-          <Form.Item name="intent" label="Intent" rules={[{ required: true }]}>
-            <Select options={[
-              { value: 'curative', label: 'Curative' }, { value: 'adjuvant', label: 'Adjuvant' },
-              { value: 'neoadjuvant', label: 'Neoadjuvant' }, { value: 'palliative', label: 'Palliative' },
-              { value: 'diagnostic', label: 'Diagnostic' }, { value: 'other', label: 'Other' },
-            ]} />
-          </Form.Item>
-          <Form.Item name="status" label="Status" rules={[{ required: true }]}>
-            <Select options={[
-              { value: 'planned', label: 'Planned' }, { value: 'active', label: 'Active' },
-              { value: 'completed', label: 'Completed' }, { value: 'cancelled', label: 'Cancelled' },
-            ]} />
-          </Form.Item>
-          <Form.Item name="start_date" label="Start date"><DatePicker style={{ width: '100%' }} /></Form.Item>
-          <Form.Item name="end_date" label="End date"><DatePicker style={{ width: '100%' }} /></Form.Item>
-          <Form.Item name="notes" label="Notes"><Input.TextArea rows={2} /></Form.Item>
-          <div style={{ fontWeight: 600, margin: '12px 0 4px' }}>Chemotherapy course (optional)</div>
-          <Form.Item name="course_number" label="Course number"><Input type="number" /></Form.Item>
-          <Form.Item name="regimen" label="Regimen (e.g. FOLFOX)"><Input /></Form.Item>
+      <Modal open={treatOpen} title="New treatment" onOk={saveTreatment} onCancel={() => setTreatOpen(false)} confirmLoading={treatSaving} destroyOnClose width={720}>
+        <Form form={treatForm} layout="vertical" className="modal-grid">
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item name="treatment_type" label="Treatment type" rules={[{ required: true }]}>
+                <Select options={[
+                  { value: 'chemotherapy', label: 'Chemotherapy' }, { value: 'radiotherapy', label: 'Radiotherapy' },
+                  { value: 'surgery', label: 'Surgery' }, { value: 'hormone', label: 'Hormone therapy' },
+                  { value: 'targeted', label: 'Targeted therapy' }, { value: 'immunotherapy', label: 'Immunotherapy' },
+                  { value: 'other', label: 'Other' },
+                ]} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="intent" label="Intent" rules={[{ required: true }]}>
+                <Select options={[
+                  { value: 'curative', label: 'Curative' }, { value: 'adjuvant', label: 'Adjuvant' },
+                  { value: 'neoadjuvant', label: 'Neoadjuvant' }, { value: 'palliative', label: 'Palliative' },
+                  { value: 'diagnostic', label: 'Diagnostic' }, { value: 'other', label: 'Other' },
+                ]} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item name="status" label="Status" rules={[{ required: true }]}>
+                <Select options={[
+                  { value: 'planned', label: 'Planned' }, { value: 'active', label: 'Active' },
+                  { value: 'completed', label: 'Completed' }, { value: 'cancelled', label: 'Cancelled' },
+                ]} />
+              </Form.Item>
+            </Col>
+            <Col span={12}><Form.Item name="start_date" label="Start date"><DatePicker style={{ width: '100%' }} /></Form.Item></Col>
+          </Row>
+          <Row gutter={12}>
+            <Col span={12}><Form.Item name="end_date" label="End date"><DatePicker style={{ width: '100%' }} /></Form.Item></Col>
+            <Col span={12}><Form.Item name="notes" label="Notes"><Input /></Form.Item></Col>
+          </Row>
+          <div style={{ fontWeight: 600, margin: '8px 0 4px' }}>Chemotherapy course (optional)</div>
+          <Row gutter={12}>
+            <Col span={12}><Form.Item name="course_number" label="Course number"><Input type="number" /></Form.Item></Col>
+            <Col span={12}><Form.Item name="regimen" label="Regimen (e.g. FOLFOX)"><Input /></Form.Item></Col>
+          </Row>
         </Form>
       </Modal>
 
       {/* Histology modal */}
-      <Modal open={histOpen} title="New histology" onOk={saveHistology} onCancel={() => setHistOpen(false)} confirmLoading={histSaving} destroyOnClose width={640}>
-        <Form form={histForm} layout="vertical">
-          <Form.Item name="sample_date" label="Sample date" rules={[{ required: true }]}>
-            <DatePicker style={{ width: '100%' }} />
-          </Form.Item>
-          <Form.Item name="report_date" label="Report date"><DatePicker style={{ width: '100%' }} /></Form.Item>
-          <Form.Item name="specimen" label="Specimen"><Input /></Form.Item>
-          <Form.Item name="conclusion" label="Conclusion"><Input.TextArea rows={3} /></Form.Item>
-          <Form.Item name="morphology_code" label="Morphology code (ICD-O-3)"><Input /></Form.Item>
-          <Form.Item name="grade" label="Grade" rules={[{ required: true }]}>
-            <Select options={[
-              { value: 'G1', label: 'G1' }, { value: 'G2', label: 'G2' },
-              { value: 'G3', label: 'G3' }, { value: 'G4', label: 'G4' },
-              { value: 'UNK', label: 'Unknown' },
-            ]} />
-          </Form.Item>
-          <Form.Item name="pathologist" label="Pathologist">
-            <Select allowClear options={doctors.map((d) => ({ value: d.id, label: d.full_name }))} />
-          </Form.Item>
+      <Modal open={histOpen} title="New histology" onOk={saveHistology} onCancel={() => setHistOpen(false)} confirmLoading={histSaving} destroyOnClose width={720}>
+        <Form form={histForm} layout="vertical" className="modal-grid">
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item name="sample_date" label="Sample date" rules={[{ required: true }]}>
+                <DatePicker style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+            <Col span={12}><Form.Item name="report_date" label="Report date"><DatePicker style={{ width: '100%' }} /></Form.Item></Col>
+          </Row>
+          <Row gutter={12}>
+            <Col span={12}><Form.Item name="specimen" label="Specimen"><Input /></Form.Item></Col>
+            <Col span={12}><Form.Item name="morphology_code" label="Morphology code (ICD-O-3)"><Input /></Form.Item></Col>
+          </Row>
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item name="grade" label="Grade" rules={[{ required: true }]}>
+                <Select options={[
+                  { value: 'G1', label: 'G1' }, { value: 'G2', label: 'G2' },
+                  { value: 'G3', label: 'G3' }, { value: 'G4', label: 'G4' },
+                  { value: 'UNK', label: 'Unknown' },
+                ]} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="pathologist" label="Pathologist">
+                <Select allowClear options={doctors.map((d) => ({ value: d.id, label: d.full_name }))} />
+              </Form.Item>
+            </Col>
+          </Row>
           <Form.Item name="facility" label="Facility">
             <Select allowClear options={facilities.map((f) => ({ value: f.id, label: f.name }))} />
           </Form.Item>
+          <Form.Item name="conclusion" label="Conclusion"><Input.TextArea rows={2} /></Form.Item>
         </Form>
       </Modal>
 
       {/* Diagnostics modal */}
-      <Modal open={studyOpen} title="New diagnostic study" onOk={saveStudy} onCancel={() => setStudyOpen(false)} confirmLoading={studySaving} destroyOnClose width={640}>
-        <Form form={studyForm} layout="vertical">
-          <Form.Item name="study_type" label="Study type" rules={[{ required: true }]}>
-            <Select options={[
-              { value: 'ct', label: 'CT' }, { value: 'mri', label: 'MRI' },
-              { value: 'pet', label: 'PET' }, { value: 'us', label: 'Ultrasound' },
-              { value: 'xray', label: 'X-ray' }, { value: 'lab', label: 'Laboratory' },
-              { value: 'biopsy', label: 'Biopsy' }, { value: 'endoscopy', label: 'Endoscopy' },
-              { value: 'other', label: 'Other' },
-            ]} />
-          </Form.Item>
-          <Form.Item name="status" label="Status" rules={[{ required: true }]}>
-            <Select options={[
-              { value: 'ordered', label: 'Ordered' }, { value: 'scheduled', label: 'Scheduled' },
-              { value: 'completed', label: 'Completed' }, { value: 'cancelled', label: 'Cancelled' },
-            ]} />
-          </Form.Item>
-          <Form.Item name="ordered_date" label="Ordered date" rules={[{ required: true }]}>
-            <DatePicker style={{ width: '100%' }} />
-          </Form.Item>
-          <Form.Item name="performed_date" label="Performed date"><DatePicker style={{ width: '100%' }} /></Form.Item>
-          <Form.Item name="result" label="Result"><Input.TextArea rows={3} /></Form.Item>
-          <Form.Item name="doctor" label="Doctor">
-            <Select allowClear options={doctors.map((d) => ({ value: d.id, label: d.full_name }))} />
-          </Form.Item>
-          <Form.Item name="facility" label="Facility">
-            <Select allowClear options={facilities.map((f) => ({ value: f.id, label: f.name }))} />
-          </Form.Item>
+      <Modal open={studyOpen} title="New diagnostic study" onOk={saveStudy} onCancel={() => setStudyOpen(false)} confirmLoading={studySaving} destroyOnClose width={720}>
+        <Form form={studyForm} layout="vertical" className="modal-grid">
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item name="study_type" label="Study type" rules={[{ required: true }]}>
+                <Select options={[
+                  { value: 'ct', label: 'CT' }, { value: 'mri', label: 'MRI' },
+                  { value: 'pet', label: 'PET' }, { value: 'us', label: 'Ultrasound' },
+                  { value: 'xray', label: 'X-ray' }, { value: 'lab', label: 'Laboratory' },
+                  { value: 'biopsy', label: 'Biopsy' }, { value: 'endoscopy', label: 'Endoscopy' },
+                  { value: 'other', label: 'Other' },
+                ]} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="status" label="Status" rules={[{ required: true }]}>
+                <Select options={[
+                  { value: 'ordered', label: 'Ordered' }, { value: 'scheduled', label: 'Scheduled' },
+                  { value: 'completed', label: 'Completed' }, { value: 'cancelled', label: 'Cancelled' },
+                ]} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item name="ordered_date" label="Ordered date" rules={[{ required: true }]}>
+                <DatePicker style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+            <Col span={12}><Form.Item name="performed_date" label="Performed date"><DatePicker style={{ width: '100%' }} /></Form.Item></Col>
+          </Row>
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item name="doctor" label="Doctor">
+                <Select allowClear options={doctors.map((d) => ({ value: d.id, label: d.full_name }))} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="facility" label="Facility">
+                <Select allowClear options={facilities.map((f) => ({ value: f.id, label: f.name }))} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Form.Item name="result" label="Result"><Input.TextArea rows={2} /></Form.Item>
         </Form>
       </Modal>
 
       {/* Hospitalization modal */}
-      <Modal open={hospOpen} title="New hospitalization" onOk={saveHosp} onCancel={() => setHospOpen(false)} confirmLoading={hospSaving} destroyOnClose width={640}>
-        <Form form={hospForm} layout="vertical">
-          <Form.Item name="admission_date" label="Admission date" rules={[{ required: true }]}>
-            <DatePicker style={{ width: '100%' }} />
-          </Form.Item>
-          <Form.Item name="discharge_date" label="Discharge date"><DatePicker style={{ width: '100%' }} /></Form.Item>
-          <Form.Item name="status" label="Status" rules={[{ required: true }]}>
-            <Select options={[
-              { value: 'planned', label: 'Planned' }, { value: 'admitted', label: 'Admitted' },
-              { value: 'discharged', label: 'Discharged' }, { value: 'cancelled', label: 'Cancelled' },
-            ]} />
-          </Form.Item>
-          <Form.Item name="bed_number" label="Bed number"><Input /></Form.Item>
-          <Form.Item name="department" label="Department">
-            <Select allowClear options={departments.map((d) => ({ value: d.id, label: d.name }))} />
-          </Form.Item>
-          <Form.Item name="facility" label="Facility">
-            <Select allowClear options={facilities.map((f) => ({ value: f.id, label: f.name }))} />
-          </Form.Item>
+      <Modal open={hospOpen} title="New hospitalization" onOk={saveHosp} onCancel={() => setHospOpen(false)} confirmLoading={hospSaving} destroyOnClose width={720}>
+        <Form form={hospForm} layout="vertical" className="modal-grid">
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item name="admission_date" label="Admission date" rules={[{ required: true }]}>
+                <DatePicker style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+            <Col span={12}><Form.Item name="discharge_date" label="Discharge date"><DatePicker style={{ width: '100%' }} /></Form.Item></Col>
+          </Row>
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item name="status" label="Status" rules={[{ required: true }]}>
+                <Select options={[
+                  { value: 'planned', label: 'Planned' }, { value: 'admitted', label: 'Admitted' },
+                  { value: 'discharged', label: 'Discharged' }, { value: 'cancelled', label: 'Cancelled' },
+                ]} />
+              </Form.Item>
+            </Col>
+            <Col span={12}><Form.Item name="bed_number" label="Bed number"><Input /></Form.Item></Col>
+          </Row>
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item name="department" label="Department">
+                <Select allowClear options={departments.map((d) => ({ value: d.id, label: d.name }))} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="facility" label="Facility">
+                <Select allowClear options={facilities.map((f) => ({ value: f.id, label: f.name }))} />
+              </Form.Item>
+            </Col>
+          </Row>
           <Form.Item name="doctor" label="Doctor">
             <Select allowClear options={doctors.map((d) => ({ value: d.id, label: d.full_name }))} />
           </Form.Item>
-          <Form.Item name="reason" label="Reason"><Input.TextArea rows={2} /></Form.Item>
-          <Form.Item name="notes" label="Notes"><Input.TextArea rows={2} /></Form.Item>
+          <Row gutter={12}>
+            <Col span={12}><Form.Item name="reason" label="Reason"><Input.TextArea rows={2} /></Form.Item></Col>
+            <Col span={12}><Form.Item name="notes" label="Notes"><Input.TextArea rows={2} /></Form.Item></Col>
+          </Row>
         </Form>
       </Modal>
 
       {/* Waiting list modal */}
       <Modal open={waitOpen} title="New waiting list entry" onOk={saveWait} onCancel={() => setWaitOpen(false)} confirmLoading={waitSaving} destroyOnClose>
-        <Form form={waitForm} layout="vertical">
-          <Form.Item name="priority" label="Priority" rules={[{ required: true }]}>
-            <Select options={[
-              { value: 'low', label: 'Low' }, { value: 'normal', label: 'Normal' },
-              { value: 'high', label: 'High' }, { value: 'urgent', label: 'Urgent' },
-            ]} />
-          </Form.Item>
-          <Form.Item name="requested_date" label="Requested date" rules={[{ required: true }]}>
-            <DatePicker style={{ width: '100%' }} />
-          </Form.Item>
-          <Form.Item name="status" label="Status" rules={[{ required: true }]}>
-            <Select options={[
-              { value: 'waiting', label: 'Waiting' }, { value: 'scheduled', label: 'Scheduled' },
-              { value: 'admitted', label: 'Admitted' }, { value: 'cancelled', label: 'Cancelled' },
-            ]} />
-          </Form.Item>
-          <Form.Item name="department" label="Department">
-            <Select allowClear options={departments.map((d) => ({ value: d.id, label: d.name }))} />
-          </Form.Item>
+        <Form form={waitForm} layout="vertical" className="modal-grid">
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item name="priority" label="Priority" rules={[{ required: true }]}>
+                <Select options={[
+                  { value: 'low', label: 'Low' }, { value: 'normal', label: 'Normal' },
+                  { value: 'high', label: 'High' }, { value: 'urgent', label: 'Urgent' },
+                ]} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="requested_date" label="Requested date" rules={[{ required: true }]}>
+                <DatePicker style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item name="status" label="Status" rules={[{ required: true }]}>
+                <Select options={[
+                  { value: 'waiting', label: 'Waiting' }, { value: 'scheduled', label: 'Scheduled' },
+                  { value: 'admitted', label: 'Admitted' }, { value: 'cancelled', label: 'Cancelled' },
+                ]} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="department" label="Department">
+                <Select allowClear options={departments.map((d) => ({ value: d.id, label: d.name }))} />
+              </Form.Item>
+            </Col>
+          </Row>
           <Form.Item name="facility" label="Facility">
             <Select allowClear options={facilities.map((f) => ({ value: f.id, label: f.name }))} />
           </Form.Item>

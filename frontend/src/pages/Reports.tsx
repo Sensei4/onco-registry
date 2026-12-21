@@ -1,10 +1,8 @@
 import { Button, Card, Col, Row, Space, Statistic, Table, Tag, message } from 'antd'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import api from '../api'
 
 export default function Reports() {
-  const nav = useNavigate()
   const [registry, setRegistry] = useState<any>(null)
   const [byStage, setByStage] = useState<any[]>([])
   const [treatments, setTreatments] = useState<any>(null)
@@ -28,9 +26,8 @@ export default function Reports() {
         setTreatments(t.data)
         setHospitalization(h.data)
         setHistology(hy.data)
-      } catch (e: any) {
-        if (e.response?.status === 401) nav('/login')
-        else message.error('Failed to load reports')
+      } catch {
+        message.error('Failed to load reports')
       } finally {
         setLoading(false)
       }
@@ -54,10 +51,11 @@ export default function Reports() {
     }
   }
 
+  const compactTable = { size: 'small' as const, pagination: false as const }
+
   return (
-    <div style={{ padding: 24 }}>
-      <Space style={{ marginBottom: 16 }}>
-        <Button onClick={() => nav('/patients')}>Back to patients</Button>
+    <Space direction="vertical" size={12} style={{ width: '100%' }}>
+      <Space>
         <Button type="primary" onClick={() => download('/reports/registry-summary.xlsx', 'registry_summary.xlsx')}>
           Download XLSX
         </Button>
@@ -66,94 +64,58 @@ export default function Reports() {
         </Button>
       </Space>
 
-      <Row gutter={16}>
-        <Col span={6}>
-          <Card>
-            <Statistic title="Total patients" value={registry?.total_patients ?? 0} loading={loading} />
+      <Row gutter={12}>
+        <Col flex="1"><Card size="small"><Statistic title="Total patients" value={registry?.total_patients ?? 0} loading={loading} /></Card></Col>
+        <Col flex="1"><Card size="small"><Statistic title="Deceased" value={registry?.deceased ?? 0} loading={loading} /></Card></Col>
+        <Col flex="1"><Card size="small"><Statistic title="Treatments" value={treatments?.total ?? 0} loading={loading} /></Card></Col>
+        <Col flex="1"><Card size="small"><Statistic title="Histology reports" value={(histology?.by_grade || []).reduce((a: number, b: any) => a + b.count, 0)} loading={loading} /></Card></Col>
+      </Row>
+
+      <Row gutter={12}>
+        <Col span={12}>
+          <Card size="small" title="Diagnoses by stage">
+            <Table {...compactTable} rowKey="stage" loading={loading} dataSource={byStage} columns={[
+              { title: 'Stage', dataIndex: 'stage', render: (v) => <Tag>{v}</Tag> },
+              { title: 'Count', dataIndex: 'count', width: 80 },
+            ]} />
           </Card>
         </Col>
-        <Col span={6}>
-          <Card>
-            <Statistic title="Deceased" value={registry?.deceased ?? 0} loading={loading} />
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card>
-            <Statistic title="Treatments" value={treatments?.total ?? 0} loading={loading} />
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card>
-            <Statistic title="Histology reports" value={(histology?.by_grade || []).reduce((a: number, b: any) => a + b.count, 0)} loading={loading} />
+        <Col span={12}>
+          <Card size="small" title="Treatments by type">
+            <Table {...compactTable} rowKey="treatment_type" loading={loading} dataSource={treatments?.by_type || []} columns={[
+              { title: 'Type', dataIndex: 'treatment_type' },
+              { title: 'Count', dataIndex: 'count', width: 80 },
+            ]} />
           </Card>
         </Col>
       </Row>
 
-      <Card title="Diagnoses by stage" style={{ marginTop: 16 }}>
-        <Table
-          rowKey="stage"
-          loading={loading}
-          dataSource={byStage}
-          pagination={false}
-          columns={[
-            { title: 'Stage', dataIndex: 'stage', render: (v) => <Tag>{v}</Tag> },
-            { title: 'Count', dataIndex: 'count' },
-          ]}
-        />
-      </Card>
+      <Row gutter={12}>
+        <Col span={12}>
+          <Card size="small" title="Hospitalizations">
+            <Table {...compactTable} rowKey="status" loading={loading} dataSource={hospitalization?.hospitalizations || []} columns={[
+              { title: 'Status', dataIndex: 'status', render: (v) => <Tag>{v}</Tag> },
+              { title: 'Count', dataIndex: 'count', width: 80 },
+            ]} />
+          </Card>
+        </Col>
+        <Col span={12}>
+          <Card size="small" title="Waiting list">
+            <Table {...compactTable} rowKey={(r: any) => `${r.status}-${r.priority}`} loading={loading} dataSource={hospitalization?.waiting_list || []} columns={[
+              { title: 'Status', dataIndex: 'status' },
+              { title: 'Priority', dataIndex: 'priority', render: (v) => <Tag>{v}</Tag> },
+              { title: 'Count', dataIndex: 'count', width: 80 },
+            ]} />
+          </Card>
+        </Col>
+      </Row>
 
-      <Card title="Treatments by type" style={{ marginTop: 16 }}>
-        <Table
-          rowKey="treatment_type"
-          loading={loading}
-          dataSource={treatments?.by_type || []}
-          pagination={false}
-          columns={[
-            { title: 'Type', dataIndex: 'treatment_type' },
-            { title: 'Count', dataIndex: 'count' },
-          ]}
-        />
+      <Card size="small" title="Histology by grade">
+        <Table {...compactTable} rowKey="grade" loading={loading} dataSource={histology?.by_grade || []} columns={[
+          { title: 'Grade', dataIndex: 'grade', render: (v) => <Tag>{v}</Tag> },
+          { title: 'Count', dataIndex: 'count', width: 80 },
+        ]} />
       </Card>
-
-      <Card title="Hospitalizations" style={{ marginTop: 16 }}>
-        <Table
-          rowKey="status"
-          loading={loading}
-          dataSource={hospitalization?.hospitalizations || []}
-          pagination={false}
-          columns={[
-            { title: 'Status', dataIndex: 'status', render: (v) => <Tag>{v}</Tag> },
-            { title: 'Count', dataIndex: 'count' },
-          ]}
-        />
-      </Card>
-
-      <Card title="Waiting list" style={{ marginTop: 16 }}>
-        <Table
-          rowKey={(r: any) => `${r.status}-${r.priority}`}
-          loading={loading}
-          dataSource={hospitalization?.waiting_list || []}
-          pagination={false}
-          columns={[
-            { title: 'Status', dataIndex: 'status' },
-            { title: 'Priority', dataIndex: 'priority', render: (v) => <Tag>{v}</Tag> },
-            { title: 'Count', dataIndex: 'count' },
-          ]}
-        />
-      </Card>
-
-      <Card title="Histology by grade" style={{ marginTop: 16 }}>
-        <Table
-          rowKey="grade"
-          loading={loading}
-          dataSource={histology?.by_grade || []}
-          pagination={false}
-          columns={[
-            { title: 'Grade', dataIndex: 'grade', render: (v) => <Tag>{v}</Tag> },
-            { title: 'Count', dataIndex: 'count' },
-          ]}
-        />
-      </Card>
-    </div>
+    </Space>
   )
 }
