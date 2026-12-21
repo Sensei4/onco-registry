@@ -111,7 +111,6 @@ export default function Patients() {
           style={{ width: 360 }}
         />
         <Button type="primary" onClick={openNew}>New patient</Button>
-        <Button onClick={() => nav('/reports')}>Reports</Button>
       </Space>
 
       <Table<Patient>
