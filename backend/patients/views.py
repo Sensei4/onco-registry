@@ -43,7 +43,7 @@ class VisitViewSet(TenantScopedModelViewSet):
 class AppointmentViewSet(viewsets.ModelViewSet):
     queryset = Appointment.objects.all()
     serializer_class = AppointmentSerializer
-    filterset_fields = ["status", "doctor", "tenant", "patient"]
+    filterset_fields = ["status", "doctor", "tenant", "patient", "department"]
     ordering_fields = ["scheduled_at"]
 
 @api_view(["GET"])
