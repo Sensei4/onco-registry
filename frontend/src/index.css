@@ -1,10 +1,29 @@
 .ant-modal-body {
   max-height: calc(100vh - 220px);
   overflow-y: auto;
-  padding-right: 4px;
+  overflow-x: hidden;        /* убираем горизонтальный скролл */
+  padding-right: 8px;        /* запас под вертикальный скролл */
 }
 
-/* Двухколоночная форма внутри модалки */
+/* Компенсируем отрицательные margin у Row с gutter */
+.modal-grid .ant-row {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.modal-grid .ant-col {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
 .modal-grid .ant-form-item {
   margin-bottom: 8px;
+}
+
+/* Все поля на всю ширину колонки */
+.modal-grid .ant-select,
+.modal-grid .ant-input,
+.modal-grid .ant-picker,
+.modal-grid .ant-input-number {
+  width: 100%;
 }
