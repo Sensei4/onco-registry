@@ -13,6 +13,10 @@ interface IcdOption {
   label: string
 }
 
+const fmtDate = (v?: string | null) => (v ? dayjs(v).format('YYYY-MM-DD') : '')
+const fmtDateTime = (v?: string | null) =>
+  v ? dayjs(v).format('YYYY-MM-DD HH:mm') : ''
+
 export default function PatientDetail() {
   const { id } = useParams()
   const nav = useNavigate()
@@ -390,7 +394,7 @@ export default function PatientDetail() {
                   { title: 'Title', dataIndex: 'icd_title' },
                   { title: 'Stage', dataIndex: 'stage', render: (v) => <Tag>{v}</Tag> },
                   { title: 'TNM', render: (_, r) => `${r.tnm_t || ''}${r.tnm_n || ''}${r.tnm_m || ''}` },
-                  { title: 'Date', dataIndex: 'diagnosis_date' },
+                  { title: 'Date', dataIndex: 'diagnosis_date', render: fmtDate },
                   { title: 'Primary', dataIndex: 'is_primary', render: (v) => (v ? 'Yes' : 'No') },
                 ]} />
               </>
@@ -399,7 +403,7 @@ export default function PatientDetail() {
           {
             key: 'visits', label: 'Visits',
             children: <Table size="small" rowKey="id" dataSource={visits} pagination={false} columns={[
-              { title: 'Date', dataIndex: 'visit_date' },
+              { title: 'Date', dataIndex: 'visit_date', render: fmtDateTime },
               { title: 'ICD', dataIndex: 'icd_code' },
               { title: 'Result', dataIndex: 'result' },
             ]} />,
@@ -412,7 +416,7 @@ export default function PatientDetail() {
                   New appointment
                 </Button>
                 <Table size="small" rowKey="id" dataSource={appointments} pagination={false} columns={[
-                  { title: 'Scheduled', dataIndex: 'scheduled_at' },
+                  { title: 'Scheduled', dataIndex: 'scheduled_at', render: fmtDateTime },
                   { title: 'Status', dataIndex: 'status', render: (v) => <Tag>{v}</Tag> },
                   { title: 'Notes', dataIndex: 'notes' },
                 ]} />
@@ -430,8 +434,8 @@ export default function PatientDetail() {
                   { title: 'Type', dataIndex: 'treatment_type' },
                   { title: 'Intent', dataIndex: 'intent' },
                   { title: 'Status', dataIndex: 'status', render: (v) => <Tag>{v}</Tag> },
-                  { title: 'Start', dataIndex: 'start_date' },
-                  { title: 'End', dataIndex: 'end_date' },
+                  { title: 'Start', dataIndex: 'start_date', render: fmtDate },
+                  { title: 'End', dataIndex: 'end_date', render: fmtDate },
                   { title: 'Courses', render: (_, r) => (r.chemo_courses || []).length },
                 ]} />
               </>
@@ -445,7 +449,7 @@ export default function PatientDetail() {
                   New histology
                 </Button>
                 <Table size="small" rowKey="id" dataSource={histology} pagination={false} columns={[
-                  { title: 'Sample date', dataIndex: 'sample_date' },
+                  { title: 'Sample date', dataIndex: 'sample_date', render: fmtDate },
                   { title: 'Morphology', dataIndex: 'morphology_code' },
                   { title: 'Grade', dataIndex: 'grade' },
                   { title: 'Conclusion', dataIndex: 'conclusion' },
@@ -463,8 +467,8 @@ export default function PatientDetail() {
                 <Table size="small" rowKey="id" dataSource={studies} pagination={false} columns={[
                   { title: 'Type', dataIndex: 'study_type' },
                   { title: 'Status', dataIndex: 'status', render: (v) => <Tag>{v}</Tag> },
-                  { title: 'Ordered', dataIndex: 'ordered_date' },
-                  { title: 'Performed', dataIndex: 'performed_date' },
+                  { title: 'Ordered', dataIndex: 'ordered_date', render: fmtDate },
+                  { title: 'Performed', dataIndex: 'performed_date', render: fmtDate },
                   { title: 'Result', dataIndex: 'result' },
                 ]} />
               </>
@@ -478,8 +482,8 @@ export default function PatientDetail() {
                   New hospitalization
                 </Button>
                 <Table size="small" rowKey="id" dataSource={hospitalizations} pagination={false} columns={[
-                  { title: 'Admission', dataIndex: 'admission_date' },
-                  { title: 'Discharge', dataIndex: 'discharge_date' },
+                  { title: 'Admission', dataIndex: 'admission_date', render: fmtDate },
+                  { title: 'Discharge', dataIndex: 'discharge_date', render: fmtDate },
                   { title: 'Status', dataIndex: 'status', render: (v) => <Tag>{v}</Tag> },
                   { title: 'Bed', dataIndex: 'bed_number' },
                 ]} />
@@ -495,7 +499,7 @@ export default function PatientDetail() {
                 </Button>
                 <Table size="small" rowKey="id" dataSource={waiting} pagination={false} columns={[
                   { title: 'Priority', dataIndex: 'priority', render: (v) => <Tag>{v}</Tag> },
-                  { title: 'Requested', dataIndex: 'requested_date' },
+                  { title: 'Requested', dataIndex: 'requested_date', render: fmtDate },
                   { title: 'Status', dataIndex: 'status' },
                 ]} />
               </>
