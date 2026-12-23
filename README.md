@@ -88,10 +88,6 @@ See [CHANGELOG.md](CHANGELOG.md) and GitHub Issues. High-level milestones:
 10. Interoperability (FHIR/XML), DICOM/PACS
 11. Security, GDPR, packaging for on-premise
 
-## Contributing
-
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md).
-
 ## Security
 
 Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
