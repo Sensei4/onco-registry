@@ -1,6 +1,6 @@
 import { Layout, Menu, Button, Space, Typography } from 'antd'
 import {
-  TeamOutlined, BarChartOutlined, SettingOutlined, LogoutOutlined,
+  TeamOutlined, BarChartOutlined, SettingOutlined, LogoutOutlined, CalendarOutlined,
 } from '@ant-design/icons'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
@@ -27,9 +27,11 @@ export default function AppLayout() {
 
   const selectedKey = loc.pathname.startsWith('/reports')
     ? 'reports'
-    : loc.pathname.startsWith('/patients')
-      ? 'patients'
-      : ''
+    : loc.pathname.startsWith('/schedule')
+      ? 'schedule'
+      : loc.pathname.startsWith('/patients')
+        ? 'patients'
+        : ''
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -44,6 +46,7 @@ export default function AppLayout() {
           items={[
             { key: 'patients', icon: <TeamOutlined />, label: 'Patients', onClick: () => nav('/patients') },
             { key: 'reports', icon: <BarChartOutlined />, label: 'Reports', onClick: () => nav('/reports') },
+            { key: 'schedule', icon: <CalendarOutlined />, label: 'Schedule', onClick: () => nav('/schedule') },
             { key: 'admin', icon: <SettingOutlined />, label: 'Admin', onClick: () => window.open('/admin/', '_blank') },
           ]}
         />

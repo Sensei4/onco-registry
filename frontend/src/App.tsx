@@ -4,6 +4,8 @@ import Patients from './pages/Patients'
 import PatientDetail from './pages/PatientDetail'
 import Reports from './pages/Reports'
 import AppLayout from './components/AppLayout'
+import Schedule from './pages/Schedule'
+
 
 function RequireAuth({ children }: { children: JSX.Element }) {
   const token = localStorage.getItem('access_token')
@@ -21,6 +23,7 @@ export default function App() {
           <Route path="patients" element={<Patients />} />
           <Route path="patients/:id" element={<PatientDetail />} />
           <Route path="reports" element={<Reports />} />
+          <Route path="schedule" element={<Schedule />} />
         </Route>
         <Route path="*" element={<Navigate to="/patients" replace />} />
       </Routes>
