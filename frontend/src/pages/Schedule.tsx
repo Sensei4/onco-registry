@@ -1,4 +1,4 @@
-import { Button, Card, Select, Segmented, Space, Table, Tag, message, Modal, Form, DatePicker, Input } from 'antd'
+import { Button, Card, Select, Segmented, Space, Table, message, Modal, Form, DatePicker, Input } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import dayjs, { Dayjs } from 'dayjs'
 import api from '../api'
@@ -9,6 +9,8 @@ interface Slot {
   appointment_id?: number
   patient?: string
   appointment_status?: string
+  block_id?: number
+  block_reason?: string
 }
 
 interface DayData {
@@ -21,7 +23,8 @@ const STATUS_COLORS: Record<string, string> = {
   free: '#b7eb8f',
   booked: '#91caff',
   past: '#d9d9d9',
-  blocked: '#8c8c8c',
+  blocked: '#595959',
+  'blocked-lunch': '#bfbfbf',
   cancelled: '#ffadd2',
 }
 
@@ -30,17 +33,28 @@ export default function Schedule() {
   const [doctors, setDoctors] = useState<any[]>([])
   const [departments, setDepartments] = useState<any[]>([])
   const [selectedId, setSelectedId] = useState<number | undefined>(undefined)
-  const [weekStart, setWeekStart] = useState<Dayjs>(dayjs().startOf('week').add(1, 'day')) // Monday
+  const [weekStart, setWeekStart] = useState<Dayjs>(dayjs().startOf('week').add(1, 'day'))
   const [days, setDays] = useState<DayData[]>([])
   const [loading, setLoading] = useState(false)
 
-  // New appointment modal
+  // New appointment
   const [modalOpen, setModalOpen] = useState(false)
   const [modalSaving, setModalSaving] = useState(false)
   const [modalForm] = Form.useForm()
   const [patients, setPatients] = useState<any[]>([])
-  const [patientSearch, setPatientSearch] = useState('')
   const [prefill, setPrefill] = useState<{ date: string; time: string } | null>(null)
+
+  // Appointment details
+  const [detailOpen, setDetailOpen] = useState(false)
+  const [detailSaving, setDetailSaving] = useState(false)
+  const [detailForm] = Form.useForm()
+  const [detailAppt, setDetailAppt] = useState<Slot | null>(null)
+
+  // Block slot
+  const [blockOpen, setBlockOpen] = useState(false)
+  const [blockSaving, setBlockSaving] = useState(false)
+  const [blockForm] = Form.useForm()
+  const [blockTarget, setBlockTarget] = useState<{ date: string; time: string } | null>(null)
 
   useEffect(() => {
     api.get('/doctors/').then((r) => setDoctors(r.data.results || r.data)).catch(() => {})
@@ -72,6 +86,8 @@ export default function Schedule() {
       date: dayjs(date),
       time: dayjs(time, 'HH:mm'),
       status: 'scheduled',
+      doctor: mode === 'doctor' ? selectedId : undefined,
+      department: mode === 'department' ? selectedId : undefined,
     })
     setModalOpen(true)
     if (patients.length === 0) {
@@ -82,7 +98,6 @@ export default function Schedule() {
   }
 
   const searchPatients = async (q: string) => {
-    setPatientSearch(q)
     try {
       const r = await api.get('/patients/', { params: { search: q, page_size: 50 } })
       setPatients(r.data.results || r.data)
@@ -95,7 +110,6 @@ export default function Schedule() {
       setModalSaving(true)
       const dateStr = values.date.format('YYYY-MM-DD')
       const timeStr = values.time.format('HH:mm')
-      // сохраняем как UTC-время без сдвига: "YYYY-MM-DDTHH:mm:00Z"
       const scheduledAt = `${dateStr}T${timeStr}:00Z`
       await api.post('/appointments/', {
         patient: values.patient,
@@ -117,15 +131,107 @@ export default function Schedule() {
     }
   }
 
-  // Build table data: rows = times, columns = days
+  const openAppointmentDetail = (slot: Slot) => {
+    if (!slot.appointment_id) return
+    setDetailAppt(slot)
+    detailForm.setFieldsValue({ status: slot.appointment_status || 'scheduled' })
+    setDetailOpen(true)
+  }
+
+  const saveAppointmentStatus = async () => {
+    if (!detailAppt?.appointment_id) return
+    try {
+      const values = await detailForm.validateFields()
+      setDetailSaving(true)
+      await api.patch(`/appointments/${detailAppt.appointment_id}/`, { status: values.status })
+      message.success('Status updated')
+      setDetailOpen(false)
+      load()
+    } catch (e: any) {
+      if (e?.errorFields) return
+      message.error(JSON.stringify(e.response?.data || 'Save failed'))
+    } finally {
+      setDetailSaving(false)
+    }
+  }
+
+  const cancelAppointment = async () => {
+    if (!detailAppt?.appointment_id) return
+    setDetailSaving(true)
+    try {
+      await api.patch(`/appointments/${detailAppt.appointment_id}/`, { status: 'cancelled' })
+      message.success('Appointment cancelled')
+      setDetailOpen(false)
+      load()
+    } catch {
+      message.error('Cancel failed')
+    } finally {
+      setDetailSaving(false)
+    }
+  }
+
+  const freeSlot = async () => {
+    if (!detailAppt?.appointment_id) return
+    setDetailSaving(true)
+    try {
+      await api.delete(`/appointments/${detailAppt.appointment_id}/`)
+      message.success('Slot freed')
+      setDetailOpen(false)
+      load()
+    } catch {
+      message.error('Free slot failed')
+    } finally {
+      setDetailSaving(false)
+    }
+  }
+
+  const openBlockSlot = (date: string, time: string) => {
+    setBlockTarget({ date, time })
+    blockForm.resetFields()
+    blockForm.setFieldsValue({ reason: 'Doctor unavailable' })
+    setBlockOpen(true)
+  }
+
+  const saveBlock = async () => {
+    if (!blockTarget) return
+    try {
+      const values = await blockForm.validateFields()
+      setBlockSaving(true)
+      await api.post('/schedule/block/', {
+        doctor: mode === 'doctor' ? selectedId : undefined,
+        department: mode === 'department' ? selectedId : undefined,
+        date: blockTarget.date,
+        time: blockTarget.time,
+        reason: values.reason || '',
+      })
+      message.success('Slot blocked')
+      setBlockOpen(false)
+      load()
+    } catch (e: any) {
+      if (e?.errorFields) return
+      message.error(JSON.stringify(e.response?.data || 'Block failed'))
+    } finally {
+      setBlockSaving(false)
+    }
+  }
+
+  const unblockSlot = async (blockId: number) => {
+    try {
+      await api.delete(`/schedule/block/${blockId}/`)
+      message.success('Slot unblocked')
+      load()
+    } catch {
+      message.error('Unblock failed')
+    }
+  }
+
   const timeRows = useMemo(() => {
     if (!days.length) return []
     const times = days[0].slots.map((s) => s.time)
     return times.map((t, idx) => {
       const row: any = { time: t, key: t }
       days.forEach((d) => {
-        const slot = d.slots[idx]
-        row[d.date] = slot
+        row[d.date] = d.slots[idx]
       })
       return row
     })
@@ -139,13 +245,46 @@ export default function Schedule() {
       width: 140,
       render: (slot: Slot) => {
         if (!slot) return null
-        const bg = STATUS_COLORS[slot.status] || '#fff'
-        const clickable = slot.status === 'free'
+        const isLunch = slot.status === 'blocked' && slot.block_reason === 'Lunch' && !slot.block_id
+        const isUserBlocked = slot.status === 'blocked' && !!slot.block_id
+        const bg = isLunch
+          ? STATUS_COLORS['blocked-lunch']
+          : STATUS_COLORS[slot.status] || '#fff'
+
+        const clickable =
+          slot.status === 'free' ||
+          slot.status === 'booked' ||
+          slot.status === 'cancelled' ||
+          isUserBlocked
+
+        const onClick = () => {
+          if (slot.status === 'free') openNewAppointment(d.date, slot.time)
+          else if (slot.status === 'booked' || slot.status === 'cancelled') openAppointmentDetail(slot)
+          else if (isUserBlocked) unblockSlot(slot.block_id!)
+        }
+
+        let label = slot.status
+        if (slot.status === 'booked' || slot.status === 'cancelled') {
+          label = slot.patient || slot.status
+        } else if (slot.status === 'blocked') {
+          label = slot.block_reason ? `blocked: ${slot.block_reason}` : 'blocked'
+        }
+
+        const tooltip =
+          slot.status === 'booked'
+            ? `${slot.patient} (${slot.appointment_status})`
+            : slot.status === 'cancelled'
+              ? `${slot.patient} (cancelled) — click to manage`
+              : slot.status === 'blocked'
+                ? `blocked${slot.block_reason ? ': ' + slot.block_reason : ''}${isUserBlocked ? ' (click to unblock)' : ''}`
+                : slot.status
+
         return (
           <div
-            onClick={() => clickable && openNewAppointment(d.date, slot.time)}
+            onClick={clickable ? onClick : undefined}
             style={{
               background: bg,
+              color: isLunch ? '#fff' : undefined,
               padding: '4px 6px',
               borderRadius: 4,
               cursor: clickable ? 'pointer' : 'default',
@@ -155,13 +294,9 @@ export default function Schedule() {
               overflow: 'hidden',
               textOverflow: 'ellipsis',
             }}
-            title={
-              slot.status === 'booked'
-                ? `${slot.patient} (${slot.appointment_status})`
-                : slot.status
-            }
+            title={tooltip}
           >
-            {slot.status === 'booked' ? slot.patient : slot.status}
+            {label}
           </div>
         )
       },
@@ -224,12 +359,20 @@ export default function Schedule() {
         />
       </Card>
 
+      {/* New appointment */}
       <Modal
         open={modalOpen}
         title="New appointment"
-        onOk={saveAppointment}
         onCancel={() => setModalOpen(false)}
-        confirmLoading={modalSaving}
+        footer={[
+          <Button key="cancel" onClick={() => setModalOpen(false)}>Cancel</Button>,
+          <Button key="block" onClick={() => {
+            if (prefill) { setModalOpen(false); openBlockSlot(prefill.date, prefill.time) }
+          }}>
+            Block slot
+          </Button>,
+          <Button key="ok" type="primary" loading={modalSaving} onClick={saveAppointment}>OK</Button>,
+        ]}
         destroyOnClose
         width={520}
       >
@@ -265,6 +408,63 @@ export default function Schedule() {
           </Form.Item>
           <Form.Item name="notes" label="Notes"><Input.TextArea rows={2} /></Form.Item>
         </Form>
+      </Modal>
+
+      {/* Appointment details */}
+      <Modal
+        open={detailOpen}
+        title="Appointment details"
+        onCancel={() => setDetailOpen(false)}
+        footer={[
+          <Button key="close" onClick={() => setDetailOpen(false)}>Close</Button>,
+          <Button key="free" loading={detailSaving} onClick={freeSlot}>
+            Free slot
+          </Button>,
+          <Button key="cancel" danger loading={detailSaving} onClick={cancelAppointment}>
+            Cancel appointment
+          </Button>,
+          <Button key="save" type="primary" loading={detailSaving} onClick={saveAppointmentStatus}>
+            Save status
+          </Button>,
+        ]}
+        destroyOnClose
+        width={460}
+      >
+        {detailAppt && (
+          <Form form={detailForm} layout="vertical" className="modal-grid">
+            <div style={{ marginBottom: 8 }}><b>Patient:</b> {detailAppt.patient}</div>
+            <div style={{ marginBottom: 8 }}><b>Time:</b> {detailAppt.time}</div>
+            <Form.Item name="status" label="Status">
+              <Select options={[
+                { value: 'scheduled', label: 'Scheduled' },
+                { value: 'completed', label: 'Completed' },
+                { value: 'cancelled', label: 'Cancelled' },
+                { value: 'no_show', label: 'No show' },
+              ]} />
+            </Form.Item>
+          </Form>
+        )}
+      </Modal>
+
+      {/* Block slot */}
+      <Modal
+        open={blockOpen}
+        title="Block slot"
+        onOk={saveBlock}
+        onCancel={() => setBlockOpen(false)}
+        confirmLoading={blockSaving}
+        destroyOnClose
+        width={420}
+      >
+        {blockTarget && (
+          <Form form={blockForm} layout="vertical" className="modal-grid">
+            <div style={{ marginBottom: 8 }}><b>Date:</b> {blockTarget.date}</div>
+            <div style={{ marginBottom: 8 }}><b>Time:</b> {blockTarget.time}</div>
+            <Form.Item name="reason" label="Reason">
+              <Input placeholder="e.g. Doctor on vacation, Lunch, Meeting" />
+            </Form.Item>
+          </Form>
+        )}
       </Modal>
     </Space>
   )

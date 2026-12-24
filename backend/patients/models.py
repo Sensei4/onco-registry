@@ -142,3 +142,20 @@ class Consent(models.Model):
 
     def __str__(self):
         return f"{self.consent_type} ({'granted' if self.granted else 'not granted'}) - {self.patient}"
+
+class ScheduleBlock(models.Model):
+    """Блокировка слота врачом/кабинетом (отпуск, больничный, обед и т.п.)."""
+    tenant = models.ForeignKey("core.Tenant", on_delete=models.CASCADE, related_name="schedule_blocks")
+    doctor = models.ForeignKey("directories.Doctor", null=True, blank=True, on_delete=models.SET_NULL, related_name="schedule_blocks")
+    department = models.ForeignKey("directories.Department", null=True, blank=True, on_delete=models.SET_NULL, related_name="schedule_blocks")
+    block_date = models.DateField()
+    block_time = models.TimeField()
+    reason = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-block_date", "-block_time"]
+        unique_together = ("doctor", "department", "block_date", "block_time")
+
+    def __str__(self):
+        return f"Block {self.block_date} {self.block_time}"

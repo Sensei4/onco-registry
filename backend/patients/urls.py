@@ -1,6 +1,6 @@
 from rest_framework.routers import DefaultRouter
 from django.urls import path
-from .schedule import schedule_week
+from .schedule import schedule_week, schedule_block, schedule_unblock
 from .views import icd11_search
 from .views import (
     icd11_search, patient_data_export, patient_data_delete,
@@ -20,4 +20,6 @@ urlpatterns = [
     path("patients/<int:pk>/export/", patient_data_export),
     path("patients/<int:pk>/delete/", patient_data_delete),
     path("schedule/", schedule_week),
+    path("schedule/block/", schedule_block),
+    path("schedule/block/<int:block_id>/", schedule_unblock),
 ] + router.urls
