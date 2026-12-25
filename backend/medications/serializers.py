@@ -32,6 +32,9 @@ class MedicationPrescriptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = MedicationPrescription
         fields = "__all__"
+        extra_kwargs = {
+            "tenant": {"required": False},
+        }
 
     def get_patient_name(self, obj):
         return f"{obj.patient.last_name} {obj.patient.first_name}"

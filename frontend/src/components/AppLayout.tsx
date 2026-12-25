@@ -1,7 +1,7 @@
 import { Layout, Menu, Button, Space, Typography } from 'antd'
 import {
   TeamOutlined, BarChartOutlined, SettingOutlined, LogoutOutlined,
-  CalendarOutlined,
+  CalendarOutlined, MedicineBoxOutlined,
 } from '@ant-design/icons'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
@@ -27,9 +27,11 @@ export default function AppLayout() {
   }
 
   const selectedKey = loc.pathname.startsWith('/reports')
-    ? 'reports'
-    : loc.pathname.startsWith('/schedule')
-      ? 'schedule'
+  ? 'reports'
+  : loc.pathname.startsWith('/schedule')
+    ? 'schedule'
+    : loc.pathname.startsWith('/medications')
+      ? 'medications'
       : loc.pathname.startsWith('/patients')
         ? 'patients'
         : ''
@@ -54,6 +56,7 @@ export default function AppLayout() {
             { key: 'patients', icon: <TeamOutlined />, label: 'Patients', onClick: () => nav('/patients') },
             { key: 'schedule', icon: <CalendarOutlined />, label: 'Schedule', onClick: () => nav('/schedule') },
             { key: 'reports', icon: <BarChartOutlined />, label: 'Reports', onClick: () => nav('/reports') },
+            { key: 'medications', icon: <MedicineBoxOutlined />, label: 'Medications', onClick: () => nav('/medications') },
             { key: 'admin', icon: <SettingOutlined />, label: 'Admin', onClick: () => window.open('/admin/', '_blank') },
           ]}
         />

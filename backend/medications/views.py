@@ -4,6 +4,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from core.views import TenantScopedModelViewSet
 from .models import DrugGroup, Drug, MedicationPrescription, MedicationDispense
+from core.models import Tenant
 from .serializers import (
     DrugGroupSerializer, DrugSerializer,
     MedicationPrescriptionSerializer, MedicationDispenseSerializer,
@@ -35,10 +36,9 @@ class MedicationPrescriptionViewSet(TenantScopedModelViewSet):
     ordering_fields = ["start_date", "created_at"]
 
     def perform_create(self, serializer):
-        # tenant подставляется из пользователя, если не передан
         tenant = getattr(self.request.user, "tenant", None)
-        if tenant and "tenant" not in serializer.validated_data:
-            serializer.save(tenant=tenant)
+        if "tenant" not in serializer.validated_data:
+            serializer.save(tenant=tenant or Tenant.objects.first())
         else:
             serializer.save()
 

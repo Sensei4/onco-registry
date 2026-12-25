@@ -5,6 +5,8 @@ import PatientDetail from './pages/PatientDetail'
 import Reports from './pages/Reports'
 import AppLayout from './components/AppLayout'
 import Schedule from './pages/Schedule'
+import Medications from './pages/Medications'
+
 
 
 function RequireAuth({ children }: { children: JSX.Element }) {
@@ -24,6 +26,7 @@ export default function App() {
           <Route path="patients/:id" element={<PatientDetail />} />
           <Route path="reports" element={<Reports />} />
           <Route path="schedule" element={<Schedule />} />
+          <Route path="medications" element={<Medications />} />
         </Route>
         <Route path="*" element={<Navigate to="/patients" replace />} />
       </Routes>
