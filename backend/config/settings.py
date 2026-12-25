@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "hospitalization",
     "reporting",
     "django_filters",
+    "medications",
 ]
 
 MIDDLEWARE = [
