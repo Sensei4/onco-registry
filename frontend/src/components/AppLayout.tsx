@@ -1,6 +1,7 @@
 import { Layout, Menu, Button, Space, Typography } from 'antd'
 import {
-  TeamOutlined, BarChartOutlined, SettingOutlined, LogoutOutlined, CalendarOutlined,
+  TeamOutlined, BarChartOutlined, SettingOutlined, LogoutOutlined,
+  CalendarOutlined,
 } from '@ant-design/icons'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
@@ -34,8 +35,14 @@ export default function AppLayout() {
         : ''
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <Sider collapsible collapsed={collapsed} onCollapse={setCollapsed} theme="dark">
+    <Layout style={{ height: '100vh', overflow: 'hidden' }}>
+      <Sider
+        collapsible
+        collapsed={collapsed}
+        onCollapse={setCollapsed}
+        theme="dark"
+        style={{ height: '100vh', overflow: 'auto' }}
+      >
         <div style={{ color: '#fff', padding: 16, fontWeight: 700, fontSize: 16 }}>
           {collapsed ? 'OR' : 'Onco Registry'}
         </div>
@@ -45,23 +52,41 @@ export default function AppLayout() {
           selectedKeys={[selectedKey]}
           items={[
             { key: 'patients', icon: <TeamOutlined />, label: 'Patients', onClick: () => nav('/patients') },
-            { key: 'reports', icon: <BarChartOutlined />, label: 'Reports', onClick: () => nav('/reports') },
             { key: 'schedule', icon: <CalendarOutlined />, label: 'Schedule', onClick: () => nav('/schedule') },
+            { key: 'reports', icon: <BarChartOutlined />, label: 'Reports', onClick: () => nav('/reports') },
             { key: 'admin', icon: <SettingOutlined />, label: 'Admin', onClick: () => window.open('/admin/', '_blank') },
           ]}
         />
       </Sider>
-      <Layout>
-        <Header style={{
-          background: '#fff', padding: '0 16px', display: 'flex',
-          justifyContent: 'flex-end', alignItems: 'center', borderBottom: '1px solid #f0f0f0',
-        }}>
+      <Layout style={{ height: '100vh', overflow: 'hidden' }}>
+        <Header
+          style={{
+            background: '#fff',
+            padding: '0 16px',
+            display: 'flex',
+            justifyContent: 'flex-end',
+            alignItems: 'center',
+            borderBottom: '1px solid #f0f0f0',
+            position: 'sticky',
+            top: 0,
+            zIndex: 10,
+            height: 56,
+            lineHeight: '56px',
+          }}
+        >
           <Space>
             {me && <Text type="secondary">{me.username}{me.role ? ` (${me.role})` : ''}</Text>}
             <Button icon={<LogoutOutlined />} onClick={logout}>Log out</Button>
           </Space>
         </Header>
-        <Content style={{ padding: 16, overflow: 'auto' }}>
+        <Content
+          style={{
+            padding: 16,
+            overflow: 'auto',
+            height: 'calc(100vh - 56px)',
+            background: '#f5f5f5',
+          }}
+        >
           <Outlet />
         </Content>
       </Layout>
