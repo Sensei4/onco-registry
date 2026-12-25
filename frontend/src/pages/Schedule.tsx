@@ -37,6 +37,13 @@ export default function Schedule() {
   const [days, setDays] = useState<DayData[]>([])
   const [loading, setLoading] = useState(false)
 
+  // "Now" state, updated every minute
+  const [now, setNow] = useState<Dayjs>(dayjs())
+  useEffect(() => {
+    const t = setInterval(() => setNow(dayjs()), 60_000)
+    return () => clearInterval(t)
+  }, [])
+
   // New appointment
   const [modalOpen, setModalOpen] = useState(false)
   const [modalSaving, setModalSaving] = useState(false)
@@ -225,6 +232,14 @@ export default function Schedule() {
     }
   }
 
+  // Current day and current 30-minute slot
+  const todayStr = now.format('YYYY-MM-DD')
+  const currentSlot = useMemo(() => {
+    const m = now.minute()
+    const roundedMinute = m < 30 ? '00' : '30'
+    return `${now.hour().toString().padStart(2, '0')}:${roundedMinute}`
+  }, [now])
+
   const timeRows = useMemo(() => {
     if (!days.length) return []
     const times = days[0].slots.map((s) => s.time)
@@ -240,7 +255,18 @@ export default function Schedule() {
   const columns: any[] = [
     { title: 'Time', dataIndex: 'time', fixed: 'left', width: 70 },
     ...days.map((d) => ({
-      title: `${d.weekday} ${d.date.slice(5)}`,
+      title: (
+        <span
+          style={{
+            fontWeight: d.date === todayStr ? 700 : 400,
+            color: d.date === todayStr ? '#1677ff' : undefined,
+            borderBottom: d.date === todayStr ? '2px solid #1677ff' : undefined,
+            paddingBottom: 2,
+          }}
+        >
+          {d.weekday} {d.date.slice(5)}
+        </span>
+      ),
       dataIndex: d.date,
       width: 140,
       render: (slot: Slot) => {
@@ -250,6 +276,9 @@ export default function Schedule() {
         const bg = isLunch
           ? STATUS_COLORS['blocked-lunch']
           : STATUS_COLORS[slot.status] || '#fff'
+
+        const isToday = d.date === todayStr
+        const isNow = isToday && slot.time === currentSlot
 
         const clickable =
           slot.status === 'free' ||
@@ -293,6 +322,7 @@ export default function Schedule() {
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
+              boxShadow: isNow ? 'inset 0 0 0 2px #1677ff' : undefined,
             }}
             title={tooltip}
           >
